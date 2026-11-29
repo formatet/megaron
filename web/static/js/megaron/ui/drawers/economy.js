@@ -418,12 +418,13 @@ export async function focusStandingOrder(id){
 }
 
 // The map's "Send goods →" button: open the form with the destination chosen.
-export async function openSendGoods(toSettlementId){
+// fromProvinceId: the City drawer's "Send goods from this city →" picks the sender instead.
+export async function openSendGoods(toSettlementId,fromProvinceId=null){
  window.openDrawer?.('economy');
  await loadEconomyDrawer();
  const cities=State.provinceData.filter(p=>p.own&&!p.is_outpost);
  showEconomyTab('send');
- await loadSendGoods(cities,toSettlementId);
+ await loadSendGoods(cities,toSettlementId,fromProvinceId);
 }
 
 export async function focusEconomyCity(id){

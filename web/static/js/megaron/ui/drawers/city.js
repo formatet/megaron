@@ -60,7 +60,7 @@ function paintCityFigures(pd, goods) {
   }
   set('city-food-sec', foodSummaryHTML(pd));
   set('city-blessings-sec', blessingsSectionHTML(pd));
-  set('city-wh-sec', warehouseHTML(pd, goods));
+  set('city-wh-sec', warehouseHTML(pd, goods, activeCitySettlement()?.id));
   set('city-food-details-sec', foodDetailsHTML(pd));
   if (pd && pd.last_tick) {
     const lt = pd.last_tick;

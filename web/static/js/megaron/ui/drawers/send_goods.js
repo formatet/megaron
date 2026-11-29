@@ -247,15 +247,17 @@ function bind(el) {
   el.addEventListener('toggle', e => { if (S && e.target.dataset?.act === 'more') S.homeOpen = e.target.open; }, true);
 }
 
-// cities: the player's own provinces (State.provinceData rows); presetTo: a destination settlement id.
-export async function loadSendGoods(cities, presetTo = null) {
+// cities: the player's own provinces (State.provinceData rows); presetTo: a destination settlement id;
+// presetFrom: the sending city's province id (the city drawer's "Send goods from this city →").
+export async function loadSendGoods(cities, presetTo = null, presetFrom = null) {
   const el = host();
   if (!el) return;
   if (!cities.length) { el.innerHTML = '<p class="empty-state" style="padding:1rem">Found a city before sending goods.</p>'; return; }
   const froms = [...cities].sort((a, b) => (b.is_capital ? 1 : 0) - (a.is_capital ? 1 : 0))
     .map(c => ({ id: c.id, settlementId: c.settlement_id || c.id, name: c.name }));
-  const keepFrom = S && S.world === State.WORLD_ID && froms.find(f => f.id === S.from?.id);
-  S = { world: State.WORLD_ID, froms, from: keepFrom || froms[0], presetTo, dests: [], to: null, stock: [], amounts: {}, preview: null, by: '',
+  const pickFrom = (presetFrom && froms.find(f => f.id === presetFrom))
+    || (S && S.world === State.WORLD_ID && froms.find(f => f.id === S.from?.id));
+  S = { world: State.WORLD_ID, froms, from: pickFrom || froms[0], presetTo, dests: [], to: null, stock: [], amounts: {}, preview: null, by: '',
     keep: false, homeOpen: false, homeStock: [], home: {}, result: null };
   bind(el);
   await loadFrom();

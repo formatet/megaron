@@ -25,7 +25,8 @@ function storeRow(label, amount, cap, net, shared, neutral) {
 }
 const labelOf = g => g.name || g.key;
 
-export function warehouseHTML(pd, goods) {
+// sendFrom: this city's province id — the Goods section ends in "Send goods from this city →".
+export function warehouseHTML(pd, goods, sendFrom = null) {
   const list = Array.isArray(goods) ? goods : [];
   // One forecast owner (server): expected net per game day for every good, and how
   // long the food lasts at the net, with all known posts (citizens, army, temples).
@@ -50,5 +51,5 @@ export function warehouseHTML(pd, goods) {
   const sh = pd?.storehouse;
   const storesRow = sh ? storeRow('Stores', sh.amount, sh.capacity, undefined)
     + (sh.level < 1 ? '<p class="empty-state">No Storehouse built: everything but food and the herd shares room for 500. Build a Storehouse in Construct to raise it.</p>' : '') : '';
-  return food + herd + `<div class="dsec"><div class="dsec-title">Goods <button class="btn-small" onclick="openCodex('storehouse')" title="Read the Codex" aria-label="Read the Codex">?</button></div>${storesRow}${goodsRows}</div>`;
+  return food + herd + `<div class="dsec"><div class="dsec-title">Goods <button class="btn-small" onclick="openCodex('storehouse')" title="Read the Codex" aria-label="Read the Codex">?</button></div>${storesRow}${goodsRows}${sendFrom ? `<button type="button" class="btn-small" onclick="openSendGoods(null,'${esc(sendFrom)}')">Send goods from this city →</button>` : ''}</div>`;
 }
