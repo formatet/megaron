@@ -33,7 +33,7 @@ read from code or vault on demand. A `≥3` beside the word "invariant" makes an
 - **Timestamps:** pull the actual wall clock from plain `date`, never a guessed or remembered time.
   **Never a `TZ=` prefix** — git-for-Windows ships no zoneinfo DB, so it silently falls back to UTC.
   Format `(YYYY-MM-DD HH:MM)`.
-- **Orders live in `.agents/`** (the Codex chat channel `.agents/chat.log` / `agent-say.sh` is dead since 2026-11-01).
+- **Orders live in `.agents/`**; a finished order moves to `.agents/arkiv/` when merged (cleared 2026-11-30). The Codex chat channel (`chat.log`, `tools/agent-say.sh`) is dead since 2026-11-01.
   **Roles (Timothy 2026-11-01, replaces 10-28): Codex is gone** (ChatGPT Plus not renewed, ends 2026-11-04).
   **Sonnet builds from finished order files** (`.agents/order-*.md`, self-contained: steps, paths, success criteria);
   **Opus plans, writes orders, reviews in batches** (own mutants on core guards, live ground state, vault vs code) and takes
