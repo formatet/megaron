@@ -198,7 +198,8 @@ export async function onColonizeToggle() {
 // contribute to the deposit list; unknown hexes are counted, not guessed at.
 // Exported for the founder-phase Host panel (render/map.js via the window
 // bridge) — the founding forecast is the SAME surface with ?pop=&seed=.
-export function renderColonizePreviewHTML(p) {
+// firstCity: the founder-phase host, which has no city to send grain from.
+export function renderColonizePreviewHTML(p, { firstCity = false } = {}) {
   const g = p.grain || {};
   const total = (p.catchment || []).length;
   const known = total - (p.unknown_hexes || 0);
@@ -222,7 +223,7 @@ export function renderColonizePreviewHTML(p) {
     const farmNetTick = g.with_farm_food_net_per_tick ?? ((g.with_farm_per_tick || 0) - consTick);
     const farmNote = g.starter_farm_included ? " (Demeter's farm is already included in this forecast)" : g.farm_possible === false ? ' (no farmland in known catchment — a farm will not help here)' : '';
     html += `<div>Seed ${fmtNum(Math.round(g.seed || 0))} grain${reach}. With farm: net ${netLabel(farmNetTick)} per game day${farmNote}</div>`;
-    html += `<div style="color:var(--text-dim)">A colony does not feed itself — build a farm if the land bears it, or send grain by internal transfer.</div>`;
+    html += `<div style="color:var(--text-dim)">${firstCity ? 'This city would not feed itself — build a farm if the land bears it, or found where the land feeds more.' : 'A colony does not feed itself — build a farm if the land bears it, or send grain by internal transfer.'}</div>`;
   } else {
     html += `<div>Seed ${fmtNum(Math.round(g.seed || 0))} grain — production covers food demand.</div>`;
   }

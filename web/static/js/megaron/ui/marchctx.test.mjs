@@ -478,3 +478,14 @@ test('V3-1b: soldiers aimed at water get the one plain sentence; ships and fog g
   assert.equal(waterRefusal({ isSea: true, known: false }, [spear], 's'), null);
   assert.equal(waterRefusal({ isSea: false }, [spear], 's'), null);
 });
+
+test('colonize preview: the founder host is told about a first city, never to send grain it has nowhere to send from', async () => {
+  const menu = await import('./marchctx.js');
+  const p = {catchment:[{known:true,terrain:'plains'}],grain:{base_per_tick:3,est_net_per_tick:-2,ticks_until_empty:4,seed:8,with_farm_per_tick:7}};
+  const host = menu.renderColonizePreviewHTML(p, { firstCity: true });
+  assert.match(host, /This city would not feed itself — build a farm if the land bears it, or found where the land feeds more\./);
+  assert.doesNotMatch(host, /colony|internal transfer/);
+  assert.match(menu.renderColonizePreviewHTML(p), /A colony does not feed itself — .*internal transfer/, 'the colony march keeps its line');
+  const src = (await import('node:fs')).readFileSync(new URL('../render/map.js', import.meta.url), 'utf8');
+  assert.equal((src.match(/renderColonizePreviewHTML\(p, \{ firstCity: true \}\)/g) || []).length, 2, 'both host-panel calls pass firstCity');
+});

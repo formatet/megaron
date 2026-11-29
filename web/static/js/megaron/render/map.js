@@ -3638,7 +3638,7 @@ function openTerrainPanel(h, tile, isMountain, isSea, units, foreignUnits) {
           const total = (p.catchment || []).length;
           const known = total - (p.unknown_hexes || 0);
           summaryEl.innerHTML += `<div class="dim">Based on ${fmtNum(known)} of ${fmtNum(total)} hexes known.</div>`;
-          previewEl.innerHTML = window.renderColonizePreviewHTML(p);
+          previewEl.innerHTML = window.renderColonizePreviewHTML(p, { firstCity: true });
         } else previewEl.textContent = 'Founding forecast unavailable.';
       })
       .catch(() => {
@@ -3831,7 +3831,7 @@ async function openHostPanel(h, tile) {
     .then(p => {
       if (!stillThisHost()) return;
       summaryEl.innerHTML = hostForecastSummaryHTML(p);
-      if (p) previewEl.innerHTML = window.renderColonizePreviewHTML(p);
+      if (p) previewEl.innerHTML = window.renderColonizePreviewHTML(p, { firstCity: true });
       else previewEl.textContent = 'Founding forecast unavailable.';
     })
     .catch(() => {
