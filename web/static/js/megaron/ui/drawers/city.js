@@ -399,7 +399,8 @@ async function refreshCityBuildings(provinceID) {
   try {
     const res = await fetchAuth(`/api/v1/worlds/${State.WORLD_ID}/provinces/${provinceID}`);
     if (!res.ok) return;
-    const pd = (await res.json()).settlement;
+    const provBody = await res.json();
+    const pd = provBody.settlement;
     if (!pd) return;
     const blds = pd.buildings || [], bq = pd.build_queue || [], tu = pd.training_units || [];
     // hex_q/hex_r are set only for hex-bound buildings (farm/mine/lumbermill/
@@ -469,7 +470,7 @@ async function refreshCityBuildings(provinceID) {
     }
     const queueFull = pd.build_queue_max != null && bq.length >= pd.build_queue_max;
     const constructHTML = constructListHTML(buildingCatalogue, {
-      walls: pd.walls, siloLevel: pd.silo_level, buildQuotes: pd.build_quotes, canAfford: pd.can_afford, queueFull, stock, rates: ratesFromForecast(pd),
+      walls: pd.walls, siloLevel: pd.silo_level, coastal: provBody.coastal, buildQuotes: pd.build_quotes, canAfford: pd.can_afford, queueFull, stock, rates: ratesFromForecast(pd),
     });
     h2 += `
       <div class="dsec-title" style="margin-top:.8rem">Construct</div>
