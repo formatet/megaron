@@ -108,3 +108,9 @@ test('F: per-good food rows are never red; only the Food line is, and only when 
   assert.equal((down.match(/sr-val neg/g) || []).length, 1);
   assert.match(down, /<span class="sr-label">Food<\/span><span class="sr-val neg">/);
 });
+test('Warehouse: Goods ends in "Send goods from this city →" for the shown city, absent without one',()=>{
+ const html=warehouseHTML(pd(),goods,'province-b');
+ assert.match(html.split('dsec-title">Goods')[1],/<button type="button" class="btn-small" onclick="openSendGoods\(null,'province-b'\)">Send goods from this city →<\/button><\/div>$/);
+ assert.doesNotMatch(warehouseHTML(pd(),goods),/Send goods from this city/);
+ assert.match(readFileSync(new URL('./city.js',import.meta.url),'utf8'),/warehouseHTML\(pd, goods, activeCitySettlement\(\)\?\.id\)/);
+});

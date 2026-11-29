@@ -1,6 +1,6 @@
 A **transfer** moves goods between two of your *own* settlements. No consent, no negotiation — simpler than [[trade]] with a stranger.
 
-Open **Economy → Send goods**, choose *From*, *To*, type a quantity beside each good (or press **All**), and press **Send →**. **On the road** lists everything on the road — which city it left, which city it is bound for, and its arrival time. A notification tells you when it is delivered.
+Open **Economy → Send goods** (or **Send goods from this city →** under Goods in a city's Warehouse tab), choose *From*, *To*, type a quantity beside each good (or press **All**), and press **Send →**. **On the road** lists everything on the road — which city it left, which city it is bound for, and its arrival time. A notification tells you when it is delivered.
 
 ## Physical cargo {#transfers-cargo-is-physical}
 

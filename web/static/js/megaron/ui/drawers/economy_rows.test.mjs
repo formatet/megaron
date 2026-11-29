@@ -49,6 +49,17 @@ test('Send goods: Keep it stocked posts a standing order crewed by the source ci
   assert.equal(post.opts.body,JSON.stringify({from_settlement_id:'city-a',to_settlement_id:'city-b',crewed_by_settlement_id:'city-a',outbound:[{good_key:'grain',threshold:200}],return:[],by:'land'}));
 }));
 
+test('Send goods from this city: the City drawer\'s city is the sender, and a later plain open keeps it',()=>rig(async({host,calls,click,type,tick})=>{
+  const {loadSendGoods}=await import('./send_goods.js');
+  await loadSendGoods(State.provinceData,null,'province-b');
+  assert.match(host.innerHTML,/data-act="from" data-id="province-b">Kyme/);
+  assert.match(host.innerHTML,/sg-btn active" data-act="from" data-id="province-b"/);
+  assert.match(host.innerHTML,/Wine<\/span><span class="sg-have">5 in store/);
+  assert.ok(calls.some(c=>c.url.endsWith('/provinces/province-b/trade/destinations')));
+  await loadSendGoods(State.provinceData,null,'province-x');
+  assert.match(host.innerHTML,/sg-btn active" data-act="from" data-id="province-b"/,'an unknown preset falls back to the last sender');
+}));
+
 test('cargo rows carry the prayers over the owner\'s own caravan (the Thread)', () => {
   const rows = economy.formatCargoRows([{ id: 't1', good_key: 'grain', quantity: 10, role: 'sender', arrival_tick: 5, arrives_at: '2026-01-01T00:00:00Z', blessings: ['the Thread, 12 game days'] },
     { id: 't2', good_key: 'wine', quantity: 3, role: 'sender', arrival_tick: 6, arrives_at: '2026-01-01T00:00:00Z' }], 0);
