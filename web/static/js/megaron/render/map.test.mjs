@@ -341,6 +341,22 @@ test('map.js looks tiles up by index, never by a linear find', async () => {
   assert.doesNotMatch(src, /tileData\.find\(/, 'a tileData.find scans the whole map per lookup — per hex per frame in render(), per mouse move in hover');
 });
 
+test('isTileVisible: seen or remembered is visible, fog and unknown are not, and it follows a new map array', async () => {
+  const { isTileVisible } = await import('./map.js');
+  const saved = State.tileData;
+  try {
+    State.tileData = [{ q: 1, r: 1, terrain: 'plains', tier: 'live' }, { q: 2, r: 1, terrain: 'sea', tier: 'remembered' }, { q: 3, r: 1, terrain: 'fog', tier: 'fog' }];
+    assert.equal(isTileVisible(1, 1), true);
+    assert.equal(isTileVisible(2, 1), true);
+    assert.equal(isTileVisible(3, 1), false);
+    assert.equal(isTileVisible(9, 9), false);
+    assert.equal(isTileVisible(undefined, undefined), false, 'a leg with no position is over fog');
+    State.tileData = [{ q: 3, r: 1, terrain: 'hills', tier: 'live' }];
+    assert.equal(isTileVisible(3, 1), true, 'a new map array is reindexed');
+    assert.equal(isTileVisible(1, 1), false);
+  } finally { State.tileData = saved; }
+});
+
 test('tileAt finds the tile and follows a new map array', async () => {
   const { tileAt } = await import('./map.js');
   const before = State.tileData;

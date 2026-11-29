@@ -368,16 +368,16 @@ function messengerHexNow(m) {
   return {q: m.leg_from_q, r: m.leg_from_r};
 }
 
-function isTileVisible(q, r) {
-  return State.tileData.some(t => t.q === q && t.r === r && t.terrain !== 'fog');
+// Seen now or remembered (not fog). Read through the tileAt index: it runs per unit
+// and per leg every frame, and was a linear scan over the whole map until 2026-11-29.
+export function isTileVisible(q, r) {
+  const t = tileAt(q, r);
+  return !!t && t.terrain !== 'fog';
 }
 
-// tileTierByPos: "q,r" -> tier ("live"|"remembered"|"fog"), indexed instead of
-// scanned per-call like isTileVisible above — isTileVisible is a linear scan
-// over up to 52,900 tiles PER CALL, fine at the call sites it already has, but
-// not something to add a second per-actor, per-frame copy of
-// (fow/frammande-enheter, 2026-08-03). isTileVisible's existing callers are
-// untouched; this is a separate, additive index that only foreign units use.
+// tileTierByPos: "q,r" -> tier ("live"|"remembered"|"fog"), indexed so the
+// per-actor, per-frame foreign-unit gate never scans the map
+// (fow/frammande-enheter, 2026-08-03).
 //
 // The index rebuilds itself whenever State.tileData is a DIFFERENT array than
 // the one it was built from, rather than making every writer remember to call
