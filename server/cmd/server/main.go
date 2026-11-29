@@ -437,7 +437,6 @@ func main() {
 		r.With(auth.Middleware(authSvc)).Post("/worlds/{worldID}/storms/{stormID}/name", wh.NameStorm)
 		r.With(auth.Middleware(authSvc)).Get("/worlds/{worldID}/colonize-preview", wh.ColonizePreview)
 		r.With(auth.Middleware(authSvc)).Get("/worlds/{worldID}/provinces", wh.Provinces)
-		r.With(auth.Middleware(authSvc)).Get("/worlds/{worldID}/marches", wh.Marches)
 		r.With(auth.Middleware(authSvc)).Get("/worlds/{worldID}/roads", uh.Roads)
 		r.With(auth.Middleware(authSvc)).Get("/worlds/{worldID}/messengers", wh.MapMessengers)
 		r.With(auth.Middleware(authSvc)).Get("/worlds/{worldID}/trades", wh.MapTrades)
