@@ -20,7 +20,7 @@ globalThis.localStorage = { getItem: () => null };
 globalThis.fetch = async () => ({ ok: true, json: async () => [] });
 const { toggleSearch } = await import('./search.js');
 const { State } = await import('../state.js');
-State.provinceData = []; State.unitsData = []; State.marchData = [];
+State.provinceData = []; State.unitsData = [];
 
 test('mobile search toggle closes through cleanup and restores map input', () => {
   const search = document.getElementById('search-overlay');

@@ -14,8 +14,7 @@ export function drawerHelpHTML(name) {
 // import this module directly (config/state ← api/ws ← render ← ui ← main).
 //
 // Timothy 2026-09-25: music is a BED plus one-shot CUES, not modes — the old
-// "war" mode (switching the loop itself based on State.marchData, which only
-// ever populated from a recall) is gone. The bed is `<culture>_love`, looping
+// "war" mode (switching the loop itself based on a march list) is gone. The bed is `<culture>_love`, looping
 // (or a rotation — see BED_ROTATION below); `cue(name)` ducks it out, plays `<culture>_<name>` once, and fades
 // the bed back in on `ended`. Routing from a WS kind to a cue name lives in
 // sfx.js's musicCueFor (importable by ws.js without a cycle); the priority/
@@ -192,9 +191,7 @@ export const MusicPlayer = (() => {
   }
 
   // update() keeps the bed on the capital's culture. The war/love switch that
-  // used to live here read State.marchData for an inbound attack — that table
-  // is only ever populated by a recall (server/internal/messenger/recall.go),
-  // so it practically never fired. War is now a cue, triggered off the real
+  // used to live here read an inbound-attack list that practically never fired. War is now a cue, triggered off the real
   // ForeignMarchSighted/SettlementCaptured notifications (see cue() + ws.js).
   function update() {
     const capital = ownCapital();

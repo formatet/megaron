@@ -261,12 +261,12 @@ test('catchment tint only for the city in focus: open City drawer or own city se
 
 test('production scene shows four own trails and only current arrows for every non-owner, including recipients',async()=>{
  const {journeyOverlays}=await import('./map.js');
- const saved={};for(const k of ['tileData','unitsData','marchData','tradeData','messengerData','foreignUnitData','CURRENT_TICK','TICK_SECONDS','TICK_ANCHOR_MS'])saved[k]=State[k];
+ const saved={};for(const k of ['tileData','unitsData','tradeData','messengerData','foreignUnitData','CURRENT_TICK','TICK_SECONDS','TICK_ANCHOR_MS'])saved[k]=State[k];
  try{
   State.CURRENT_TICK=1;State.TICK_SECONDS=6;State.TICK_ANCHOR_MS=0;
   State.tileData=[0,1,2,3].map(q=>({q,r:0,terrain:'plains',tier:'live'}));
   const base={path:[[0,0],[1,0],[2,0],[3,0]],departure_tick:0,arrival_tick:4,step_costs:[1000,1000,1000],departs_at:'1970-01-01T00:00:00Z',arrives_at:'1970-01-01T00:00:24Z'};
-  State.unitsData=[{...base,id:'army',category:'land',status:'marching'},{...base,id:'ship',category:'naval',status:'marching'}];State.marchData=[];
+  State.unitsData=[{...base,id:'army',category:'land',status:'marching'},{...base,id:'ship',category:'naval',status:'marching'}];
   const observed={id:'foreign-caravan',mine:false,role:'recipient',current_q:1,current_r:0,heading:'east'};
   for(const key of ['path','dest_q','dest_r','departs_at','arrives_at'])Object.defineProperty(observed,key,{get(){throw Error('recipient route leaked into rendering');}});
   State.tradeData=[{...base,id:'caravan',mine:true,category:'land'},observed];

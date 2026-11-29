@@ -2623,7 +2623,7 @@ export function render() {
   const omen = State.omen ? omenOverlay(State.omen, performance.now()) : null;
   if (State.omen) { if (!omen) State.omen = null; State.dirty = true; }
 
-  if (!State.dirty && !seaChanged && !blinkChanged && !stormChanged && !fireChanged && State.marchData.length === 0 && State.messengerData.length === 0 && State.tradeData.length === 0
+  if (!State.dirty && !seaChanged && !blinkChanged && !stormChanged && !fireChanged && State.messengerData.length === 0 && State.tradeData.length === 0
       && !State.unitsData.some(u => u.status === 'marching')
       && !State.foreignUnitData.some(u => u.status === 'marching')) {
     requestAnimationFrame(render);
@@ -2976,10 +2976,9 @@ export function render() {
 
   // 3b. Incoming attack glow — pulsing red on each own province a visible
   // hostile march is headed for. Read from the unit layer (foreign units in
-  // live vision), not marchData alone: marching_armies is only written by
-  // recall, so the glow never lit for a real march (same root as War→Movements).
+  // live vision) — the same list as War→Movements.
   const attackTargets = incomingTargetKeys({
-    foreign: State.foreignUnitData, marches: State.marchData, provinces: State.provinceData,
+    foreign: State.foreignUnitData, provinces: State.provinceData,
   });
   if (attackTargets.size > 0) {
     const pulse = 0.25 + 0.15 * Math.sin(State.animFrame * 0.08);
@@ -3036,27 +3035,9 @@ export function render() {
 
   drawJourneyOverlays(ctx);
 
-  // 5. Animated walkers for marching armies
   const walkPhase = Math.floor(State.animFrame / 8) % 4;
-  for (const m of State.marchData) {
-    const now = serverNow();
-    const departs = new Date(m.departs_at).getTime();
-    const arrives  = new Date(m.arrives_at).getTime();
-    const progress = Math.min(1, Math.max(0, (now - departs) / (arrives - departs)));
-    const pos = (m.path && m.path.length > 1)
-      ? pathPx(m.path, progress)
-      : hexPathPx(m.origin_q, m.origin_r, m.target_q, m.target_r, progress);
-    if (isTileVisible(pos.q, pos.r)) {
-      // Aggregatmarschernas /marches-markör bär bara `is_naval` — sammansätt-
-      // ningen finns inte i svaret, så här går det inte att välja aktörsform.
-      // Det är legacy-lagret (marching_armies skrivs numera bara av recall- och
-      // utpostvägarna); per enhet-lagret nedan har `u.type` och ritas riktigt.
-      const kind = m.is_naval ? 'galley' : 'spearman';
-      drawActor(ctx, kind, pos.x, pos.y, m.intent, walkPhase);
-    }
-  }
 
-  // 5b. Per-unit armies & fleets (per-unit march model). Marching units animate
+  // 5. Per-unit armies & fleets (per-unit march model). Marching units animate
   // along their route (interpolated like marches); positioned units (on the map
   // without a settlement) sit where they stand. Garrison/forming/embarked units
   // live at a settlement and are already represented by its province, so they
@@ -3190,7 +3171,6 @@ export function journeyOverlays(nowMs=serverNow()){
  const own=(actor,kind,relation='own')=>{const p=actorRoute(actor,kind,nowMs,tickNow,hexPx,isTileLive);if(p){p.relation=relation;out.push(p);}};
  const foreign=(actor,kind)=>{const p=foreignArrow(actor,hexPx,isTileLive,kind);if(p)out.push(p);};
  for(const u of State.unitsData)if(u.status==='marching')own(u,u.category==='naval'?'ship':'army');
- for(const m of State.marchData)own(m,m.is_naval?'ship':'army');
  for(const t of State.tradeData)(t.mine||t.route_known===true)?own(t,t.category==='naval'?'ship':'caravan',t.mine?'own':'foreign'):foreign(t,t.category==='naval'?'ship':'caravan');
  for(const m of State.messengerData){
   if(!m.own){foreign(m,'runner');continue;}
@@ -3208,10 +3188,9 @@ function drawJourneyOverlays(ctx){const livePixel=(x,y)=>{const [q,r]=markHexAt(
 
 // ── Data loading ──────────────────────────────────────────────────────────
 export async function loadMap() {
-  const [tilesRes, provRes, marchRes, msgRes, tradeRes, unitsRes, ruralRes, foreignUnitsRes, rosterRes, stormsRes, roadsRes, roadSitesRes] = await Promise.all([
+  const [tilesRes, provRes, msgRes, tradeRes, unitsRes, ruralRes, foreignUnitsRes, rosterRes, stormsRes, roadsRes, roadSitesRes] = await Promise.all([
     fetchAuth(`/api/v1/worlds/${State.WORLD_ID}/map`),
     fetchAuth(`/api/v1/worlds/${State.WORLD_ID}/provinces`),
-    fetchAuth(`/api/v1/worlds/${State.WORLD_ID}/marches`),
     fetchAuth(`/api/v1/worlds/${State.WORLD_ID}/messengers`),
     fetchAuth(`/api/v1/worlds/${State.WORLD_ID}/trades`),
     fetchAuth(`/api/v1/worlds/${State.WORLD_ID}/units`),
@@ -3232,9 +3211,6 @@ export async function loadMap() {
     State.provinceData = await provRes.json();
   }
   centreCamera();
-  if (marchRes.ok) {
-    State.marchData = await marchRes.json();
-  }
   if (unitsRes.ok) {
     State.unitsData = (await unitsRes.json()).units || [];
   }
@@ -4232,7 +4208,6 @@ export function initMap() {
     refreshTiles();
     window.refreshCityStock?.(); // an open City drawer's build rows follow the stock
     pollJSON(`/api/v1/worlds/${State.WORLD_ID}/provinces`).then(d => { if (!d) return; State.provinceData = d; State.dirty = true; window.MusicPlayer.update(); });
-    pollJSON(`/api/v1/worlds/${State.WORLD_ID}/marches`).then(d => { if (!d) return; State.marchData = d; State.dirty = true; window.MusicPlayer.update(); });
     pollJSON(`/api/v1/worlds/${State.WORLD_ID}/messengers`).then(d => { if (!d) return; State.messengerData = d; State.dirty = true; });
     pollJSON(`/api/v1/worlds/${State.WORLD_ID}/trades`).then(d => { if (!d) return; State.tradeData = d; State.dirty = true; });
     pollJSON(`/api/v1/worlds/${State.WORLD_ID}/units`).then(d => { if (!d) return; State.unitsData = d.units || []; State.dirty = true; });

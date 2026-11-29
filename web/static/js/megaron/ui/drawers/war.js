@@ -288,7 +288,7 @@ function renderWarMovements() {
   if (!el) return;
   const { outgoing, incoming } = warMovements({
     units: State.unitsData, foreign: State.foreignUnitData,
-    marches: State.marchData, provinces: State.provinceData,
+    provinces: State.provinceData,
   });
   const placeName = (q, r) => {
     const p = State.provinceData.find(p => p.q === q && p.r === r);

@@ -2,7 +2,7 @@
 //
 // A Unit is a single indivisible military entity: a 100-man cohort (land) or
 // one vessel with a fixed crew (naval). Units replace the integer army columns
-// on settlements (and the dropped marching_armies table); those columns remain until C8.
+// on settlements; those columns remain until C8.
 //
 // G1 placement: this package sits at settlement/province level.
 // It may import clock, events, economy — never combat or kingdom.
