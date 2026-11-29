@@ -46,3 +46,16 @@ test('approved muted text is warm grey with 4.5:1 on light text surfaces', () =>
     assert.ok(ratio >= 4.5, `--text-dim on ${background}: ${ratio.toFixed(4)}:1 < 4.5:1`);
   }
 });
+
+// The colour rule (CLAUDE.md, Visual style): hex lives in :root only. A var() fallback is allowed.
+test('no hex colour outside :root in megaron.css, and none in any template', async () => {
+  const { readdirSync } = await import('node:fs');
+  const hex = /#[0-9a-fA-F]{3,8}(?![\w-])/g;
+  const outside = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/:root\s*\{[^}]+\}/, '').replace(/var\(--[\w-]+,\s*#[0-9a-fA-F]{3,8}\)/g, '');
+  assert.deepEqual(outside.match(hex) || [], [], 'megaron.css outside :root');
+  const dir = new URL('../../../templates/', import.meta.url);
+  for (const f of readdirSync(dir).filter(n => n.endsWith('.html'))) {
+    const src = readFileSync(new URL(f, dir), 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.deepEqual(src.match(hex) || [], [], `templates/${f}`);
+  }
+});
