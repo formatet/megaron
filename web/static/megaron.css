@@ -65,6 +65,18 @@
   --fs-md:   18px;  /* was 15.75–16.5px (~1.05–1.1rem @15px) */
   --fs-lg:   22px;  /* was 21px         (1.4rem @15px) */
   --fs-xl:   28px;  /* was 27px         (1.8rem @15px) */
+
+  /* Text on a danger fill. */
+  --on-danger: #fff;
+  /* The epitaph: a death screen commits to night and gold regardless of the theme (templates/epitaph.html). */
+  --epitaph-sky:         #101427;
+  --epitaph-night:       #05060a;
+  --epitaph-void:        #000;
+  --epitaph-gold:        #f3d688;
+  --epitaph-gold-bright: #f9e79f;
+  --epitaph-gold-soft:   #efd995;
+  --epitaph-gold-dim:    #cbb079;
+  --epitaph-bronze:      #b7935a;
 }
 
 html, body {
@@ -675,7 +687,7 @@ body:has(.auth-page) main {
   position: absolute;
   top: -4px; right: -4px;
   background: var(--danger, #c0392b);
-  color: #fff;
+  color: var(--on-danger);
   font-size: var(--fs-xs);
   font-family: var(--mono);
   border-radius: 2px;

@@ -35,10 +35,10 @@
   /* A death screen commits to darkness regardless of the viewer's theme. */
   .epitaph-stage {
     position: fixed; inset: 0;
-    background: radial-gradient(120% 90% at 50% 8%, #101427 0%, #05060a 62%, #000 100%);
+    background: radial-gradient(120% 90% at 50% 8%, var(--epitaph-sky) 0%, var(--epitaph-night) 62%, var(--epitaph-void) 100%);
     overflow: hidden;
     font-family: 'Cinzel', Georgia, serif;
-    color: #f3d688;
+    color: var(--epitaph-gold);
   }
   .epitaph-sky {
     position: absolute; inset: 0; z-index: 0; pointer-events: none;
@@ -52,7 +52,7 @@
   .epitaph-fade {
     position: absolute; left: 0; right: 0; top: 0; height: 42%; z-index: 3;
     pointer-events: none;
-    background: linear-gradient(#05060a 8%, rgba(5,6,10,0) 100%);
+    background: linear-gradient(var(--epitaph-night) 8%, rgba(5,6,10,0) 100%);
   }
 
   /* The 3D stage. perspective + a forward tilt gives the receding crawl. */
@@ -77,21 +77,21 @@
 
   .epitaph-kicker {
     font-size: var(--fs-sm); letter-spacing: .35em; text-transform: uppercase;
-    color: #b7935a; margin-bottom: .6rem;
+    color: var(--epitaph-bronze); margin-bottom: .6rem;
   }
   .epitaph-name {
     /* Dramatic display heading for the death-crawl name — deliberately bigger than
        --fs-xl (28px); this is a one-off cinematic moment, not UI text, so it stays in
        rem (scales with the base like everything else) rather than forcing an 8th token. */
-    font-size: 2.4rem; font-weight: 600; margin: 0; color: #f9e79f;
+    font-size: 2.4rem; font-weight: 600; margin: 0; color: var(--epitaph-gold-bright);
     text-shadow: 0 0 18px rgba(249,231,159,.25);
   }
   .epitaph-seat {
-    font-size: var(--fs-md); color: #cbb079; margin-top: .2rem;
+    font-size: var(--fs-md); color: var(--epitaph-gold-dim); margin-top: .2rem;
     font-style: italic;
   }
   .epitaph-body {
-    margin-top: 2.4rem; font-size: var(--fs-lg); line-height: 2.05; color: #efd995;
+    margin-top: 2.4rem; font-size: var(--fs-lg); line-height: 2.05; color: var(--epitaph-gold-soft);
   }
   .epitaph-body p { margin: 0 0 1.1rem; }
 
@@ -102,10 +102,10 @@
     /* Bottom fade, the top fade's twin: the crawl passes behind the choice
        instead of through its words. */
     padding: 4rem 1rem 2rem;
-    background: linear-gradient(rgba(5,6,10,0), #05060a 40%);
+    background: linear-gradient(rgba(5,6,10,0), var(--epitaph-night) 40%);
   }
   .epitaph-btn {
-    background: transparent; color: #f3d688;
+    background: transparent; color: var(--epitaph-gold);
     border: 1px solid rgba(243,214,136,.55);
     padding: .7rem 1.8rem; font-family: 'Cinzel', Georgia, serif;
     font-size: var(--fs-base); letter-spacing: .18em; text-transform: uppercase;
@@ -113,7 +113,7 @@
   }
   .epitaph-btn:hover {
     background: rgba(243,214,136,.12);
-    border-color: #f9e79f; color: #f9e79f;
+    border-color: var(--epitaph-gold-bright); color: var(--epitaph-gold-bright);
   }
 
   .epitaph-note { flex-basis: 100%; margin: 0; text-align: center; }
