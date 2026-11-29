@@ -93,7 +93,7 @@ test('growth food balance does not print a signed rounded zero',()=>{
 });
 
 test('AIRound3: population food and army food use different explicit balances',()=>{
- const data=pd({grain_prod_rate:0.5,grain_consum_rate:5,resources:{fish:{rate:5}},army_upkeep:{grain:2},food_net_per_tick_after_upkeep:-1.5,food:{coverage_ticks:10,food_net_per_tick:0.5}});
+ const data=pd({grain_prod_rate:0.5,grain_consum_rate:5,resources:{fish:{rate:5}},army_upkeep:{grain:2},food:{coverage_ticks:10,food_net_per_tick:0.5}});
  const html=foodDetailsHTML(data);
  assert.match(html,/grain 0.5 \+ fish 5 − people eat 5 = 0.5 growth surplus before army/);
  assert.match(html,/Army food<\/span><span class="sr-val">eats 2 grain per game day</);
@@ -107,7 +107,7 @@ test('AIRound4: Scheria remainder fish is separate from nearby grain',()=>{
 });
 
 test('equal food: four stocks and actual meal use server totals, never grain-only estimates',()=>{
- const data=pd({grain_prod_rate:999,grain_consum_rate:999,army_upkeep:{grain:999,food:2},food_net_per_tick_after_upkeep:5,
+ const data=pd({grain_prod_rate:999,grain_consum_rate:999,army_upkeep:{grain:999,food:2},
   food:{coverage_ticks:12.5,production_per_tick:10,consumption_per_tick:3,food_net_per_tick:7,
    goods:{grain:100,fish:900,oil:40,wine:60},consumed:{grain:0.3,fish:2.7},consumed_tick:42}});
  assert.doesNotMatch(foodSummaryHTML(data),/Food for|900 fish/,'stocks moved to Warehouse');

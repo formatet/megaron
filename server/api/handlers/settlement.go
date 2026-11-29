@@ -159,7 +159,6 @@ func (h *SettlementHandler) SettlementsOverview(w http.ResponseWriter, r *http.R
 		GrainConsumRate    float64               `json:"grain_consum_rate"`
 		FoodSelfSufficient bool                  `json:"food_self_sufficient"`
 		ArmyUpkeep         upkeepAmount          `json:"army_upkeep"`
-		FoodNetAfterUpkeep float64               `json:"food_net_per_tick_after_upkeep"`
 		Food               foodRow               `json:"food"`
 		// The city forecast: the one owner of the food answer (net after everything that
 		// eats, and how long it lasts) and of each good's net. Same value as GET /provinces/{id}.
@@ -207,7 +206,6 @@ func (h *SettlementHandler) SettlementsOverview(w http.ResponseWriter, r *http.R
 			FoodSelfSufficient: fs.FoodSelfSufficient,
 			AutomaticFood:      fs.AutomaticFood,
 			ArmyUpkeep:         up,
-			FoodNetAfterUpkeep: foodNetAfterArmy(fs.FoodNetPerTick, up.Grain),
 			Food: foodRow{Herd: fs.Herd, ConsumedTick: fs.ConsumedTick, Goods: fs.Goods, Consumed: fs.Consumed, ProductionPerTick: fs.ProductionPerTick, ConsumptionPerTick: fs.ConsumptionPerTick,
 				CoverageTicks: fs.CoverageTicks,
 

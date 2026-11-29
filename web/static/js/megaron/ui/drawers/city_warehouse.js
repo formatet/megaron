@@ -20,7 +20,8 @@ function storeRow(label, amount, cap, net, shared, neutral) {
   // A good in the Storehouse has no cap of its own: only the store row shows X / Y.
   if (shared) cap = 0;
   const full = atStorageCeiling(amount || 0, cap || 0);
-  const netText = Number.isFinite(net) ? ` · ${signed(net)} per game day` : '';
+  // A good that neither grows nor shrinks at one decimal says nothing, not "+0 per game day".
+  const netText = Number.isFinite(net) && Math.abs(net) >= 0.05 ? ` · ${signed(net)} per game day` : '';
   return `<div class="stat-row${full ? ' wh-full' : ''}"${full ? ' title="Full: anything produced past the cap is discarded."' : ''}><span class="sr-label">${esc(label)}</span><span class="sr-val${net < 0 && !neutral ? ' neg' : ''}">${stored(amount, cap)}${full ? ' · full' : ''}${netText}</span></div>`;
 }
 const labelOf = g => g.name || g.key;

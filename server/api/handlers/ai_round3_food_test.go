@@ -3,7 +3,6 @@ package handlers
 import (
 	"context"
 	"encoding/json"
-	"math"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -67,9 +66,9 @@ func TestAIRound3_FoodAfterArmyAPIParity(t *testing.T) {
 		} else {
 			s = data.(map[string]any)["settlement"].(map[string]any)
 		}
-		net, ok := s["food_net_per_tick_after_upkeep"].(float64)
-		if !ok || math.Abs(net-(.5-up.Grain)) > 1e-9 {
-			t.Fatalf("food after army: want %f, got %v", .5-up.Grain, s)
+		// The old second food net (no temple tithe) is gone: forecast.food is the one answer.
+		if _, ok := s["food_net_per_tick_after_upkeep"]; ok {
+			t.Fatalf("food_net_per_tick_after_upkeep still sent: %v", s)
 		}
 		if s["food"].(map[string]any)["food_net_per_tick"].(float64) != .5 {
 			t.Fatal("population/growth gate changed")
