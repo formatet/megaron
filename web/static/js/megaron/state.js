@@ -37,7 +37,6 @@ export const State = {
   // WebSocket handler in ws.js keep these current).
   tileData: [],
   provinceData: [],
-  marchData: [],
   messengerData: [],
   tradeData: [],
   unitsData: [],  // per-unit armies/fleets (units table) — drawn on the canvas

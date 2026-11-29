@@ -16,30 +16,6 @@ import (
 	"github.com/google/uuid"
 )
 
-// TicksPerHex is the travel speed of a messenger (ticks per hex). Shared by diplomatic
-// messengers (api/handlers messenger send) and recall messengers so the rate lives in one place.
-// A future "blessed messengers" rite would turn this into a multiplier-driven value (see thalassa_todo).
-const TicksPerHex = 0.5
-
-// MessengerTravelDuration returns the wall-clock travel time for a messenger over dist hexes,
-// for the messengers.arrives_at DISPLAY column. Scheduling uses MessengerTravelTicks (1 tick =
-// 1 game hour); converted through tick.RealUntil for the same tick/wall-clock reason —
-// a fixed "1 game hour = 1 real hour" assumption drifts from the actual tick-driven delivery on
-// any world not running the default 60 min/tick cadence, and TickMinutes' 1-minute floor drifts
-// again on a sub-minute TICK_SECONDS dev cadence.
-func MessengerTravelDuration(dist int) time.Duration {
-	return tick.RealUntil(MessengerTravelTicks(dist), 0)
-}
-
-// MessengerTravelTicks returns the world-tick travel time for a messenger over dist hexes.
-func MessengerTravelTicks(dist int) int {
-	t := int(math.Round(float64(dist) * TicksPerHex))
-	if t < 1 {
-		return 1
-	}
-	return t
-}
-
 // CourierTravel returns the world-tick and wall-clock travel time for a
 // runner from 'from' to 'to' (temenos_orderlopare_plan.md Fas 4): A*
 // over the courier graph — land at half a land unit's terrain ticks (2×

@@ -110,7 +110,7 @@ function renderSearch(q) {
 
   // Own armies in the field — the unit layer plus legacy recall columns (movements.js).
   const ownArms = warMovements({
-    units: State.unitsData, marches: State.marchData, provinces: State.provinceData,
+    units: State.unitsData, provinces: State.provinceData,
   }).outgoing;
 
   function match(s) { return !q || (s || '').toLowerCase().includes(q); }

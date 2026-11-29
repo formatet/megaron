@@ -79,7 +79,6 @@ export function fullResync() {
   const w = State.WORLD_ID;
   fetchAuth(`/api/v1/worlds/${w}/provinces`).then(r => r.ok && r.json().then(d => { State.provinceData = d; State.dirty = true; }));
   fetchAuth(`/api/v1/worlds/${w}/units`).then(r => r.ok && r.json().then(d => { State.unitsData = d.units || []; State.dirty = true; }));
-  fetchAuth(`/api/v1/worlds/${w}/marches`).then(r => r.ok && r.json().then(d => { State.marchData = d; State.dirty = true; }));
   fetchAuth(`/api/v1/worlds/${w}/messengers`).then(r => r.ok && r.json().then(d => { State.messengerData = d; State.dirty = true; }));
   fetchAuth(`/api/v1/worlds/${w}/trades`).then(r => r.ok && r.json().then(d => { State.tradeData = d; State.dirty = true; }));
   fetchAuth(`/api/v1/worlds/${w}/messengers/inbox?history=true`).then(r => r.ok && r.json().then(updateDiplomacyBadge));
@@ -154,7 +153,6 @@ export function initWS() {
       }
       if (['ArmyArrival','BuildComplete','TrainComplete'].includes(msg.kind)) {
         coalesce('provinces', () => fetchAuth(`/api/v1/worlds/${State.WORLD_ID}/provinces`).then(r => r.ok && r.json().then(d => { State.provinceData = d; window.MusicPlayer.update(); })));
-        coalesce('marches', () => fetchAuth(`/api/v1/worlds/${State.WORLD_ID}/marches`).then(r => r.ok && r.json().then(d => { State.marchData = d; State.dirty = true; window.MusicPlayer.update(); })));
       }
       // A returning messenger carries the reply, so the diplomacy data is stale
       // on both ends of the round trip (messenger/handler.go).

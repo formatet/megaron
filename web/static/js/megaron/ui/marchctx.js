@@ -852,9 +852,8 @@ export async function sendMarch() {
     closeMarchCtx();
   }
   // Refresh either way — some units may have dispatched. Units drive the map's
-  // per-unit movement layer; marches keeps the legacy layer/music in sync.
+  // per-unit movement layer.
   fetchAuth(`/api/v1/worlds/${State.WORLD_ID}/units`).then(r => r.ok && r.json().then(d => { State.unitsData = d.units || []; State.dirty = true; }));
-  fetchAuth(`/api/v1/worlds/${State.WORLD_ID}/marches`).then(r => r.ok && r.json().then(d => { State.marchData = d; State.dirty = true; MusicPlayer.update(); }));
   // …and messengers, so a dispatched runner appears on the map at once.
   fetchAuth(`/api/v1/worlds/${State.WORLD_ID}/messengers`).then(r => r.ok && r.json().then(d => { State.messengerData = d; State.dirty = true; }));
 }

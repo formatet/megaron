@@ -7,7 +7,7 @@ const provinces = [
   { q: 5, r: 5, own: false, name: 'Mycenae', settlement_id: 's-mycenae' },
 ];
 
-test('an ordinary own march is outgoing — read from the unit layer, not marching_armies', () => {
+test('an ordinary own march is outgoing — read from the unit layer, not a legacy table', () => {
   const { outgoing, incoming } = warMovements({
     provinces,
     units: [
@@ -40,19 +40,6 @@ test('a sighted foreign march that seems bound for an own city is incoming, as a
   assert.equal(incoming[0].ifBound, true);
 });
 
-test('legacy marching_armies rows (recall) still show, sorted by arrival with unit marches', () => {
-  const { outgoing, incoming } = warMovements({
-    provinces,
-    units: [{ status: 'marching', display_name: 'A', q: 0, r: 0, target_q: 5, target_r: 5, arrives_at: '2026-09-28' }],
-    marches: [
-      { intent: 'recall', origin_q: 0, origin_r: 0, target_q: 5, target_r: 5, arrives_at: '2026-09-27' },
-      { intent: 'attack', origin_q: 5, origin_r: 5, target_q: 0, target_r: 0, arrives_at: '2026-09-27' },
-    ],
-  });
-  assert.deepEqual(outgoing.map(m => m.title), ['Recall', 'A']);
-  assert.deepEqual(incoming.map(m => m.title), ['Attack']);
-});
-
 test('the map glow lights own cities a foreign march seems bound for — never a march elsewhere', () => {
   const keys = incomingTargetKeys({
     provinces,
@@ -62,18 +49,6 @@ test('the map glow lights own cities a foreign march seems bound for — never a
       { status: 'marching', type: 'infantry', size: 40, owner: 'Minos', q: 3, r: 3, heading: 'south' },
       { status: 'positioned', type: 'infantry', size: 40, owner: 'Minos', q: 1, r: 0 },
     ],
-    marches: [
-      // own legacy attack on someone else — not an incoming threat
-      { intent: 'attack', origin_q: 0, origin_r: 0, target_q: 5, target_r: 5 },
-    ],
   });
   assert.deepEqual([...keys], ['0,0']);
-});
-
-test('a legacy recall column onto an own province is no threat', () => {
-  const keys = incomingTargetKeys({
-    provinces,
-    marches: [{ intent: 'recall', origin_q: 5, origin_r: 5, target_q: 0, target_r: 0 }],
-  });
-  assert.equal(keys.size, 0);
 });

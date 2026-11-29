@@ -49,7 +49,7 @@ func TestVisibleOriginsHasOneOwner(t *testing.T) {
 				}
 			case *ast.BasicLit:
 				if v.Kind == token.STRING && strings.Contains(v.Value, "player_scouted_tiles") &&
-					strings.Contains(v.Value, "marching_armies") && strings.Contains(v.Value, "messengers") {
+					strings.Contains(v.Value, "player_scouted_provinces") && strings.Contains(v.Value, "kingdom_members") {
 					t.Errorf("%s: contact-set SQL copied outside %s", rel, owner)
 				}
 			}

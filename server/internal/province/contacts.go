@@ -20,21 +20,6 @@ func VisibleOrigins(ctx context.Context, db Queryer, worldID, playerID uuid.UUID
 		         ))
 		     )
 		     UNION ALL
-		     -- Origin and target endpoints of the player's in-flight marches.
-		     SELECT op.map_q, op.map_r
-		     FROM marching_armies ma
-		     JOIN provinces op ON op.id = ma.origin_id
-		     JOIN settlements os ON os.province_id = ma.origin_id
-		     WHERE ma.world_id = $1 AND ma.resolved = false AND os.owner_id = $2
-		     UNION ALL
-		     -- Explore marches are excluded: vision is revealed on arrival, not dispatch.
-		     SELECT tp.map_q, tp.map_r
-		     FROM marching_armies ma
-		     JOIN provinces tp ON tp.id = ma.target_id
-		     JOIN settlements os ON os.province_id = ma.origin_id
-		     WHERE ma.world_id = $1 AND ma.resolved = false AND os.owner_id = $2
-		       AND ma.intent != 'explore'
-		     UNION ALL
 		     -- Provinces scouted by explore marches remain visible after the ship returns.
 		     SELECT p.map_q, p.map_r
 		     FROM player_scouted_provinces sp

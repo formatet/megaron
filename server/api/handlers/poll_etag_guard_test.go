@@ -14,7 +14,7 @@ import (
 func TestPollHandlersAnswerWithETag(t *testing.T) {
 	polled := map[string]bool{
 		"WorldHandler.Get": false, "WorldHandler.Map": false, "WorldHandler.Storms": false,
-		"WorldHandler.Provinces": false, "WorldHandler.Marches": false, "WorldHandler.MapMessengers": false,
+		"WorldHandler.Provinces": false, "WorldHandler.MapMessengers": false,
 		"WorldHandler.MapTrades": false, "WorldHandler.ForeignUnits": false, "WorldHandler.RuralProjections": false,
 		"UnitHandler.ListUnits": false, "UnitHandler.Roads": false, "UnitHandler.RoadSites": false,
 		"SettlementHandler.PlacementRoster": false,

@@ -49,7 +49,7 @@ func TestCourierTravelOnGraph_NoLongerShortcutsOverSea(t *testing.T) {
 // acceptance criterion 3: a target genuinely unreachable by any courier route
 // (here, on the far side of open sea with no land detour at all) reports
 // ok=false — never a guessed straight-line travel time. The old fallback
-// (province.HexDistance + MessengerTravelTicks) is gone from
+// (a province.HexDistance-based formula) is gone from
 // CourierTravelOnGraph entirely; this pins that it stays gone.
 func TestCourierTravelOnGraph_UnreachableIsNeverARaklinje(t *testing.T) {
 	g := province.TileGraph{
