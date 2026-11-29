@@ -71,7 +71,13 @@ function offerLine(m) {
   const o=m.trade_offer;if(!o)return '';
   const terms=o.kind==='sell' ? `${String(o.offer_qty)} ${o.offer_good} for ${String(o.want_silver)} silver` : `${String(o.want_qty)} ${o.want_good} for ${String(o.offer_silver)} silver`;
   const state=m.offer_state || o.status;
-  return (o.counter_offer_id ? 'Counter-offer · ' : '') + (['accepted','returned'].includes(state) ? 'Agreed: ' : state==='pending' ? 'Offer: ' : state==='expired' ? 'Expired without answer: ' : `${state || 'Trade'}: `)+terms+(o.by?` · by ${o.by}`:'');
+  return (o.counter_offer_id ? 'Counter-offer · ' : '') + (['accepted','returned'].includes(state) ? 'Agreed: ' : state==='pending' ? 'Offer: ' : state==='expired' ? 'Expired without answer: ' : `${state || 'Trade'}: `)+terms+(o.by?` · by ${o.by}`:'')+expiryTail(m,state);
+}
+// "· answer by <clock>" while a still-open offer can be answered, "· expired" after.
+function expiryTail(m,state) {
+  if(!m.expires_at||(state&&state!=='pending'))return '';
+  const t=Date.parse(m.expires_at);if(!Number.isFinite(t))return '';
+  return t>serverNow()?` · answer by ${fmtTickTime(undefined,m.expires_at)}`:' · expired';
 }
 export function lettersThreadHTML(page) {
   const rows=page.items || [];

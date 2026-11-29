@@ -151,3 +151,18 @@ test('NM6: hex rows get the line once on top', () => {
   assert.equal(html.startsWith('<p class="empty-state">Nobody here makes stone.</p>'), true);
   assert.equal(hexRowsHTML(cat, opts, 1, 1, undefined, { stone: 0 }).includes('Nobody here'), false);
 });
+
+test('BR-coast: an inland city locks harbour and shipyard with one reason and no button; a coastal city is unchanged', () => {
+  const cat = [{ type: 'harbour', requires_coastal: true, costs: { timber: 5 } }, { type: 'shipyard', requires_coastal: true, costs: { timber: 5 } }, { type: 'silo', costs: { timber: 1 } }];
+  const inland = constructListHTML(cat, { coastal: false });
+  const row = (h, t) => h.match(new RegExp(`<div class="build-row[^"]*" data-build-type="${t}">[\\s\\S]*?</div></div>`))[0];
+  for (const t of ['harbour', 'shipyard']) {
+    assert.match(row(inland, t), /locked/);
+    assert.match(row(inland, t), /build-row-reason">needs a city on the coast/);
+    assert.doesNotMatch(row(inland, t), /<button/);
+  }
+  assert.match(row(inland, 'silo'), /<button/);
+  const coast = constructListHTML(cat, { coastal: true });
+  for (const t of ['harbour', 'shipyard']) { assert.doesNotMatch(row(coast, t), /locked/); assert.match(row(coast, t), /<button/); }
+  assert.match(row(constructListHTML(cat, {}), 'harbour'), /<button/);
+});

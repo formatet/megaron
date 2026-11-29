@@ -120,7 +120,7 @@ export function readyIfStarted(days) {
   return 'if started now, ready ' + fmtArrival(new Date(serverNow() + days * State.TICK_SECONDS * 1000).toISOString(), undefined, 'ready');
 }
 
-// One row per thing the catalogue offers. ctx = { walls, siloLevel, buildQuotes,
+// One row per thing the catalogue offers. ctx = { walls, siloLevel, coastal, buildQuotes,
 // canAfford, queueFull }. A row that cannot be built now is `locked` with ONE
 // `reason`; reasons come from the catalogue/quotes/province the server sent.
 export function buildRows(catalogue, ctx = {}) {
@@ -167,6 +167,10 @@ export function buildRows(catalogue, ctx = {}) {
       continue;
     }
     const label = _BLD_LBL[type] || type;
+    if (entry.requires_coastal && ctx.coastal === false) {
+      rows.push({ key: type, type, hexBound: false, god: '', label, level: '', cost: fmtBuildCost(entry), days: Number.isFinite(entry.duration_game_days) ? entry.duration_game_days : null, locked: true, reason: 'needs a city on the coast' });
+      continue;
+    }
     if (entry.hex_bound && hasQuotes) {
       const site = quotes.find(q => q.type === type && q.new_site);
       add({ key: type, type, label, hexBound: true, level: site ? step(site) : '' }, entry, site, null);

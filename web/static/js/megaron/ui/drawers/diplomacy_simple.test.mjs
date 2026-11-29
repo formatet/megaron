@@ -43,3 +43,11 @@ test('trade offer sends selected goods mode and cannot auto-fallback from unavai
  await dip.dipSendInThread('letter-compose','contact');assert.equal(JSON.parse(calls.filter(c=>c.opts.method==='POST').at(-1).opts.body).trade_offer.by,'sea');
  calls.length=0;node('letter-compose-text').value='Keep';picker.querySelector=()=>null;await dip.dipSendInThread('letter-compose','contact');assert.equal(calls.filter(c=>c.opts.method==='POST').length,0);assert.match(node('letter-compose-status').textContent,/Choose an available/);
 }));
+
+test('offer line tails: future expires_at says "answer by", past says "expired", none says neither',()=>{
+ const offer=extra=>dip.lettersThreadHTML({counterpart_name:'Myrine',items:[{...letter,id:'o',actions:[],trade_offer:{kind:'sell',offer_qty:2,offer_good:'copper',want_silver:5,status:'pending'},offer_state:'pending',...extra}]});
+ const line=h=>h.match(/<p>(Offer:[^<]*)<\/p>/)[1];
+ assert.match(line(offer({expires_at:'2099-01-01T12:00:00Z'})),/Offer: 2 copper for 5 silver · answer by /);
+ assert.match(line(offer({expires_at:'2000-01-01T00:00:00Z'})),/ · expired$/);
+ assert.doesNotMatch(line(offer({})),/answer by|expired/);
+});
