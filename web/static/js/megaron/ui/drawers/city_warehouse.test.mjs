@@ -114,3 +114,9 @@ test('Warehouse: Goods ends in "Send goods from this city →" for the shown cit
  assert.doesNotMatch(warehouseHTML(pd(),goods),/Send goods from this city/);
  assert.match(readFileSync(new URL('./city.js',import.meta.url),'utf8'),/warehouseHTML\(pd, goods, activeCitySettlement\(\)\?\.id\)/);
 });
+test('Warehouse: a good with no net at one decimal gets no "+0 per game day" tail',()=>{
+ const html=warehouseHTML(pd({forecast:{food:{net:1,days:null,flows:[]},goods:[{good_key:'timber',net:0},{good_key:'copper',net:0.04},{good_key:'bronze',net:-0.04},{good_key:'stone',net:0.05}]}}),goods);
+ assert.doesNotMatch(html,/[+−]0 per game day/);
+ assert.match(html,/Timber<\/span><span class="sr-val">120<\/span>/);
+ assert.match(html,/Stone<\/span><span class="sr-val">300 \/ 300 · full · \+0.1 per game day/);
+});
