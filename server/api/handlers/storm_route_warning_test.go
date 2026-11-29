@@ -75,6 +75,42 @@ func TestStormRoute_RememberedStormOnRouteSaysGameDaysAgo(t *testing.T) {
 	}
 }
 
+// A storm remembered from this very game day: no "0 game days ago".
+func TestStormRoute_RememberedTodaySaysThisGameDay(t *testing.T) {
+	pool, worldID, viewerID, _, _ := stormsRig(t) // world tick 7
+	route := lane(1, 16, 0)
+	laneTiles(t, pool, worldID, route, "coastal_sea")
+	id := seedStorm(t, pool, worldID, 0, [3][2]int{{20, 5}, {21, 5}, {20, 6}})
+	if _, err := pool.Exec(context.Background(),
+		`INSERT INTO player_storm_sightings (player_id, storm_id, seen_tick, hexes) VALUES ($1, $2, 7, '[{"q":12,"r":0},{"q":13,"r":0},{"q":12,"r":1}]')`,
+		viewerID, id); err != nil {
+		t.Fatal(err)
+	}
+	got := routeLine(t, pool, worldID, viewerID, route)
+	want := fmt.Sprintf("Storm seen on this route at (12, 0) this game day. A storm takes %d hull.", combat.StormDamage)
+	if got != want {
+		t.Fatalf("forecast = %q, want %q", got, want)
+	}
+}
+
+// A weak hull AND a known storm: one rule sentence, the storm named, no "unseen storms" beside it.
+func TestStormRoute_HullAndStormSayTheRuleOnce(t *testing.T) {
+	pool, worldID, viewerID, _, _ := stormsRig(t)
+	route := lane(1, 6, 0)
+	laneTiles(t, pool, worldID, route, "coastal_sea")
+	seedStorm(t, pool, worldID, 1, [3][2]int{{2, 1}, {3, 1}, {2, 2}})
+	hull := stormShipWarning("galley", 1, 0)
+	got := stormForecast(context.Background(), pool, clock.NewTestClock(time.Now()), worldID, viewerID, hull, route)
+	want := fmt.Sprintf("Hull 1 of %d: any storm this ship meets will sink it (a storm takes %d hull). Storm on this route at (2, 1), drifting NE. Repair at a shipyard first.",
+		combat.HullCap(0), combat.StormDamage)
+	if got != want {
+		t.Fatalf("forecast = %q, want %q", got, want)
+	}
+	if alone := stormForecast(context.Background(), pool, clock.NewTestClock(time.Now()), worldID, viewerID, hull, lane(20, 22, 9)); alone != hull || !strings.HasSuffix(alone, "Unseen storms may lie on the way; repair at a shipyard first.") {
+		t.Fatalf("hull line alone = %q", alone)
+	}
+}
+
 // THE CANON GATE: a storm on the route that the Wanax neither sees nor remembers is never mentioned.
 func TestStormRoute_UnseenStormOnRouteIsNeverNamed(t *testing.T) {
 	pool, worldID, viewerID, _, _ := stormsRig(t)

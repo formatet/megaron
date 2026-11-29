@@ -97,6 +97,11 @@ func stormRouteLine(found []stormOnRoute, nowTick int) string {
 	if len(found) == 0 {
 		return ""
 	}
+	return stormRoutePhrase(found, nowTick) + fmt.Sprintf(". A storm takes %d hull.", combat.StormDamage)
+}
+
+// stormRoutePhrase is stormRouteLine without its closing rule sentence (found is non-empty).
+func stormRoutePhrase(found []stormOnRoute, nowTick int) string {
 	f := found[0]
 	name := "Storm"
 	if f.Storm.Name != "" {
@@ -108,13 +113,14 @@ func stormRouteLine(found []stormOnRoute, nowTick int) string {
 		if f.Storm.Heading != "" {
 			fmt.Fprintf(&b, ", drifting %s", f.Storm.Heading)
 		}
+	} else if age := nowTick - f.Storm.SeenTick; age <= 0 {
+		fmt.Fprintf(&b, "%s seen on this route at (%d, %d) this game day", name, f.Q, f.R)
 	} else {
-		fmt.Fprintf(&b, "%s seen on this route at (%d, %d), %s ago", name, f.Q, f.R, tick.FormatDays(nowTick-f.Storm.SeenTick))
+		fmt.Fprintf(&b, "%s seen on this route at (%d, %d), %s ago", name, f.Q, f.R, tick.FormatDays(age))
 	}
 	if len(found) > 1 {
 		fmt.Fprintf(&b, " (+%d more)", len(found)-1)
 	}
-	fmt.Fprintf(&b, ". A storm takes %d hull.", combat.StormDamage)
 	return b.String()
 }
 
@@ -126,14 +132,15 @@ func stormForecast(ctx context.Context, pool *pgxpool.Pool, clk clock.Clock, wor
 	if err != nil {
 		return hullLine
 	}
-	line := stormRouteLine(found, now)
-	if hullLine == "" {
-		return line
-	}
-	if line == "" {
+	if len(found) == 0 {
 		return hullLine
 	}
-	return hullLine + " " + line
+	if hullLine == "" {
+		return stormRouteLine(found, now)
+	}
+	// Both: one sentence of rule, not two — the hull line already says what a storm takes,
+	// and "unseen storms may lie" reads wrong beside a storm the Wanax has seen.
+	return strings.TrimSuffix(hullLine, stormHullTail) + stormRoutePhrase(found, now) + ". Repair at a shipyard first."
 }
 
 // stormHullWarning tells a Wanax, before and as a ship sails, what any storm
@@ -144,8 +151,11 @@ func stormHullWarning(u *unit.Unit) string {
 	if u == nil || unit.CategoryOf(u.Type) != unit.CategoryNaval || u.Hull > combat.StormDamage {
 		return ""
 	}
-	return fmt.Sprintf("Hull %d of %d: any storm this ship meets will sink it (a storm takes %d hull). Unseen storms may lie on the way; repair at a shipyard first.", u.Hull, combat.HullCap(u.HullBonus), combat.StormDamage)
+	return fmt.Sprintf("Hull %d of %d: any storm this ship meets will sink it (a storm takes %d hull). ", u.Hull, combat.HullCap(u.HullBonus), combat.StormDamage) + stormHullTail
 }
+
+// stormHullTail closes the hull line when no known storm is named after it.
+const stormHullTail = "Unseen storms may lie on the way; repair at a shipyard first."
 
 // stormShipWarning is stormHullWarning for a ship known only by type and hull
 // (a free ship picked for a transfer, a ship named in a passage order); bonus is its units.hull_bonus.
