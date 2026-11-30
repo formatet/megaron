@@ -202,6 +202,16 @@ export async function refusalText(res) {
   return playerError(res, data, `Could not place that citizen (error ${res.status}).`);
 }
 
+// insertGridNote places an answer in the hex panel: under the row the player
+// clicked (prov 4: a refusal at the very bottom of the panel was found only by
+// scrolling; the row itself never moves), else a build answer under the hex's
+// title, else at the end.
+export function insertGridNote(detail, el, { top = false, after = null } = {}) {
+  if (after?.isConnected) { after.after(el); return; }
+  const title = top && detail.querySelector('.dsec-title');
+  if (title) title.after(el); else detail.appendChild(el);
+}
+
 // placementOutcome is the network half of a grid action, with no DOM in sight —
 // the same "export the pure half" seam report.js uses for buildContext. It
 // answers the only two questions the caller has: did anything change (→ worth
@@ -418,16 +428,13 @@ export async function renderGubbeGrid(containerEl, provinceID, centerQ, centerR,
   // nothing changed on the server, so rebuilding the widget would only throw
   // away the selected hex and leave the player with no way back to the button
   // they pressed. On success we re-render as before.
-  const showRefusal = (msg, ok = false, { top = false } = {}) => {
+  const showRefusal = (msg, ok = false, { top = false, after = null } = {}) => {
     const detail = containerEl.querySelector('#gubbe-detail');
     if (!detail) return;
     let el = detail.querySelector('.gubbe-refusal');
     if (!el) {
       el = document.createElement('div');
-      // A build answer sits right under the hex's title (its rows were just redrawn); a placement refusal stays
-      // at the end so the +1/−1 buttons never move under the pointer (round three, items 2 and 3).
-      const title = top && detail.querySelector('.dsec-title');
-      if (title) title.after(el); else detail.appendChild(el);
+      insertGridNote(detail, el, { top, after });
     }
     el.className = ok ? 'gubbe-refusal gubbe-built' : 'gubbe-refusal';
     el.textContent = msg;
@@ -451,7 +458,7 @@ export async function renderGubbeGrid(containerEl, provinceID, centerQ, centerR,
     if (!showBuildResult(containerEl, spec, out.text, out.ok, out.detail)) showRefusal(out.text, out.ok, { top: true });
   };
 
-  const doAction = async (verb, targetBody, good, cap) => {
+  const doAction = async (verb, targetBody, good, cap, row = null) => {
     // Clear any refusal from a previous click so a stale line never reads as
     // the verdict on this one.
     const stale = containerEl.querySelector('.gubbe-refusal');
@@ -464,7 +471,10 @@ export async function renderGubbeGrid(containerEl, provinceID, centerQ, centerR,
     // Re-render FIRST, then speak: rerender rebuilds #gubbe-detail, so a
     // refusal written before it would be wiped by the refresh it asked for.
     if (out.changed || out.refresh) await rerender();
-    if (out.refusal) showRefusal(out.refusal);
+    // A re-render replaced the clicked row: find its twin (same good, same target) in the new panel.
+    const anchor = row?.isConnected ? row : Array.from(containerEl.querySelectorAll('#gubbe-detail .gubbe-good-row'))
+      .find(r => r.dataset.good === good && r.dataset.target === row?.dataset.target) || null;
+    if (out.refusal) showRefusal(out.refusal, false, { after: anchor });
   };
 
   // selectTarget opens one hex (or the city centre) in the detail panel. Shared
@@ -524,7 +534,7 @@ export async function renderGubbeGrid(containerEl, provinceID, centerQ, centerR,
         // escaping in goodRowHTML is only needed to keep the attribute
         // itself well-formed), so this is plain JSON by the time it's read.
         const target = JSON.parse(row.dataset.target);
-        doAction(btn.dataset.verb, target, good, cap);
+        doAction(btn.dataset.verb, target, good, cap, row);
       });
     });
   };

@@ -363,3 +363,14 @@ test('hex row rate says it is for this hex, not the city, and carries no inline 
   assert.match(html, /2\.5 per game day on this hex/);
   assert.doesNotMatch(html, /per game day total|color:var\(--text-dim\)">[^<]*per game day on/);
 });
+
+test('prov 4: a placement refusal sits under the clicked row, not at the bottom of the panel', async () => {
+  const { insertGridNote } = await import('./citygrid.js');
+  const log = [];
+  const node = name => ({ name, isConnected: true, after: el => log.push(`${el.name} after ${name}`) });
+  const detail = { querySelector: () => node('title'), appendChild: el => log.push(`${el.name} at end`) };
+  insertGridNote(detail, { name: 'refusal' }, { after: node('grain row') });
+  insertGridNote(detail, { name: 'refusal' }, { after: { ...node('gone row'), isConnected: false } });
+  insertGridNote(detail, { name: 'build answer' }, { top: true });
+  assert.deepEqual(log, ['refusal after grain row', 'refusal at end', 'build answer after title']);
+});
