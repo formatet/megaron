@@ -475,3 +475,18 @@ func TestUnitArrivedHomeNamesTheCity(t *testing.T) {
 		t.Fatalf("bare garrison in %q", bare)
 	}
 }
+
+func TestUnitArrivedPlainWordsAndNote(t *testing.T) {
+	line := func(body string) string {
+		return capturePrint(t, func() { printNotificationSummary(nil, notificationItem{Kind: "UnitArrived", Body: []byte(body)}) })
+	}
+	for body, want := range map[string]string{
+		`{"name":"Bronze Guard","type":"spearman","q":2,"r":3,"status":"positioned"}`:                                 "Bronze Guard arrived at (2, 3) — in the field",
+		`{"name":"Swift","type":"galley","q":2,"r":3,"status":"positioned"}`:                                          "Swift arrived at (2, 3) — off the coast",
+		`{"name":"Swift","type":"galley","q":2,"r":3,"status":"positioned","note":"waiting for the runner's return"}`: "Swift arrived at (2, 3) — waiting for the runner's return",
+	} {
+		if got := line(body); !strings.Contains(got, want) || strings.Contains(got, "positioned") {
+			t.Errorf("%s: got %q, want %q", body, got, want)
+		}
+	}
+}

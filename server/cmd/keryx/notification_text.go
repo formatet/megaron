@@ -393,11 +393,19 @@ func printNotificationSummary(c *Client, n notificationItem) {
 		}
 		line = fmt.Sprintf("%s lost at sea — %s, %d men gone", subject, cause, b.Lost)
 	case "UnitArrived":
-		line = fmt.Sprintf("%s arrived at %s — %s", subject, at, notificationWords(firstNotificationText(b.Status, "positioned")))
+		where := "in the field"
+		if unit.CategoryOf(unit.Type(firstNotificationText(b.UnitType, b.Type))) == unit.CategoryNaval || b.Type == "ship" {
+			where = "off the coast"
+		}
+		if b.Status == "garrison" {
+			where = "in the city"
+		}
+		line = fmt.Sprintf("%s arrived at %s — %s", subject, at, where)
 		if b.HomeCity != "" {
 			line = fmt.Sprintf("%s is home in %s %s", subject, b.HomeCity, at)
-		} else if b.Status == "garrison" {
-			line = fmt.Sprintf("%s arrived at %s — in the city", subject, at)
+		} else if b.Note != "" {
+			// The server's note says why this arrival is not the ordinary one.
+			line = fmt.Sprintf("%s arrived at %s — %s", subject, at, b.Note)
 		}
 		if b.Stance != "" {
 			line += ", standing " + notificationWords(b.Stance)

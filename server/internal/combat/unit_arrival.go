@@ -745,7 +745,10 @@ func (h *UnitArrivalHandler) landArrived(
 			if h.hub != nil {
 				_ = h.hub.NotifyPlayer(ctx, worldID, u.ownerID, "UnitArrived", 2, map[string]any{
 					"unit_id": u.id,
+					"type":    u.utype,
 					"name":    unit.LoadDisplayName(ctx, tx, u.id),
+					"q":       destQ,
+					"r":       destR,
 					"note": fmt.Sprintf(
 						"the chosen landing site at (%d,%d) is no longer open ground, and nowhere unclaimed remains nearby — the cargo stays aboard and the ship turns for home",
 						*u.landTargetQ, *u.landTargetR),
@@ -908,6 +911,7 @@ func (h *UnitArrivalHandler) passageArrived(
 	if h.hub != nil {
 		_ = h.hub.NotifyPlayer(ctx, worldID, u.ownerID, "UnitArrived", 2, map[string]any{
 			"unit_id": u.id,
+			"type":    u.utype,
 			"name":    unit.LoadDisplayName(ctx, tx, u.id),
 			"q":       destQ,
 			"r":       destR,

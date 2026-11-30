@@ -874,7 +874,12 @@ export function notifText(kind, body) {
       const subject = body.name || unitTypeLabel(body.type) || 'A unit';
       const stance = body.stance ? `, standing ${body.stance}` : '';
       if (body.home_city) return `${subject} is home in ${body.home_city} (${body.q}, ${body.r})`;
-      return `${subject} arrived at (${body.q}, ${body.r}) — ${body.status === 'garrison' ? 'in the city' : (body.status || 'positioned')}${stance}`;
+      const at = Number.isInteger(body.q) && Number.isInteger(body.r) ? ` arrived at (${body.q}, ${body.r})` : '';
+      // The server's note says why this arrival is not the ordinary one (landing refused, no colony, waiting for a runner).
+      if (body.note) return `${subject}${at} — ${body.note}`;
+      const naval = ['galley', 'ship', 'war_galley', 'merchantman'].includes(body.type);
+      const where = ({ garrison: 'in the city', positioned: naval ? 'off the coast' : 'in the field' })[body.status] || (naval ? 'off the coast' : 'in the field');
+      return `${subject}${at} — ${where}${stance}`;
     }
     case 'UnitExploreReturned': {
       // da660376 (megaron_plan_dispatches.md §4): "'Scout returning home' —

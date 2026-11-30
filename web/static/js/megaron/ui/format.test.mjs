@@ -197,7 +197,7 @@ test('A7: the sixteen previously-uncased kinds get real text, not the default ar
   );
   assert.equal(
     notifText('UnitArrived', { unit_id: 'x', type: 'ship', q: 5, r: 6, status: 'positioned', stance: 'sentry' }),
-    'Galley arrived at (5, 6) — positioned, standing sentry',
+    'Galley arrived at (5, 6) — off the coast, standing sentry',
   );
   assert.equal(
     notifText('UnitExploreReturned', { unit_id: 'x', q: 1, r: 1 }),
@@ -374,7 +374,7 @@ test('UnitExploreReturned names the returning unit instead of a bare category', 
 test('UnitArrived names the unit over the type', () => {
   assert.equal(
     notifText('UnitArrived', { unit_id: 'x', type: 'ship', name: 'White Dolphin, Galley of Kydonia', q: 5, r: 6, status: 'positioned' }),
-    'White Dolphin, Galley of Kydonia arrived at (5, 6) — positioned',
+    'White Dolphin, Galley of Kydonia arrived at (5, 6) — off the coast',
   );
 });
 
@@ -853,5 +853,12 @@ test('O: a unit arriving in its own city is home in it; no bare "garrison" in th
   assert.equal(notifText('UnitArrived', { name: 'Salt and Myrrh', q: 2, r: 59, status: 'garrison', home_city: 'Pylos' }), 'Salt and Myrrh is home in Pylos (2, 59)');
   const old = notifText('UnitArrived', { name: 'Salt and Myrrh', q: 2, r: 59, status: 'garrison' });
   assert.doesNotMatch(old, /garrison/);
-  assert.match(notifText('UnitArrived', { name: 'Scouts', q: 1, r: 1, status: 'positioned' }), /positioned/);
+  assert.match(notifText('UnitArrived', { name: 'Scouts', q: 1, r: 1, status: 'positioned' }), /in the field$/);
+});
+
+test('UnitArrived speaks plain words and carries the server\'s note', () => {
+  assert.equal(notifText('UnitArrived', { type: 'spearman', name: 'Bronze Guard', q: 2, r: 3, status: 'positioned' }), 'Bronze Guard arrived at (2, 3) — in the field');
+  assert.equal(notifText('UnitArrived', { name: 'Bronze Guard', q: 2, r: 3, status: 'positioned', note: 'Too near another city to found a colony' }),
+    'Bronze Guard arrived at (2, 3) — Too near another city to found a colony');
+  assert.equal(notifText('UnitArrived', { name: 'Swift', note: 'the ship turns for home' }), 'Swift — the ship turns for home');
 });
