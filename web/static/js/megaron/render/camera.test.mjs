@@ -125,3 +125,13 @@ test('visibleWidth: no drawer, or a full-width (mobile) panel, leaves the canvas
   assert.equal(visibleWidth(0, 390, 0), 390);
   assert.equal(visibleWidth(0, 1280, 1400), 1280);
 });
+
+test('prov 4: a resize keeps the world point in the middle of the canvas, so home stays on screen', async () => {
+  const { keepCentre } = await import('./camera.js');
+  // Home centred on a 1264×800 desktop canvas: world point at screen (632, 400).
+  const cam = { x: 632 - 5000, y: 400 - 3000, zoom: 1 };
+  const next = keepCentre(cam, 1264, 800, 390, 700);
+  assert.equal(5000 + next.x, 195);
+  assert.equal(3000 + next.y, 350);
+  assert.deepEqual(keepCentre(cam, 0, 0, 390, 700), { x: cam.x, y: cam.y });
+});

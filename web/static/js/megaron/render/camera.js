@@ -70,3 +70,12 @@ export function clampPan(camera, scale, viewport, world, margin) {
     y: clampAxis(camera.y, k, viewport.h, world.minY, world.maxY, margin),
   };
 }
+
+// keepCentre: the camera after the canvas changes size, so the world point that
+// sat in the middle of the old canvas sits in the middle of the new one. Without
+// it a desktop→phone resize left the home off-screen and only fog showed until
+// the player pressed ⌂ (prov 4). A first measurement (old size 0) moves nothing.
+export function keepCentre(camera, oldW, oldH, newW, newH) {
+  if (!oldW || !oldH) return { x: camera.x, y: camera.y };
+  return { x: camera.x + (newW - oldW) / 2, y: camera.y + (newH - oldH) / 2 };
+}

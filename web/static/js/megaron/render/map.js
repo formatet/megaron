@@ -25,7 +25,7 @@ import { acceptMapTiles, pollMapTiles } from '../map_data.js';
 import { drawFire, FIRE_FRAMES } from './doomfire.js';
 import { drawCityMass, citySprite, cityTop, cityFoot } from './citysprites.js';
 import { cityIcon, drawCityIcon, drawStamp, activityStamp, CITY_ICON_PALETTE } from './cityicons.js';
-import { zoomStep, clampPan, visibleWidth } from './camera.js';
+import { zoomStep, clampPan, visibleWidth, keepCentre } from './camera.js';
 import { bindMapInput } from './map_input.js';
 import { confirmInline, showInlineResult } from '../ui/inline_result.js';
 import { readingHTML } from '../ui/market_board.js';
@@ -2540,8 +2540,12 @@ const container = document.getElementById('map-root');
 
 function resizeCanvas() {
   if (canvas.width === container.clientWidth && canvas.height === container.clientHeight) return;
+  const next = keepCentre(State.camera, canvas.width, canvas.height, container.clientWidth, container.clientHeight);
   canvas.width  = container.clientWidth;
   canvas.height = container.clientHeight;
+  State.camera.x = next.x;
+  State.camera.y = next.y;
+  if (State.tileData?.length) clampCamera();
   State.dirty = true;
 }
 resizeCanvas();
