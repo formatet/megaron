@@ -831,7 +831,9 @@ body:has(.auth-page) main {
      shown it takes the room the Wanax name would (the name is in Account). */
   .gt-update { flex: 1 1 0; min-width: 0; padding: 0 0.4rem; white-space: normal; line-height: 1.15; text-align: left; }
   .game-topbar:has(.gt-update.visible) .gt-wanax { display: none; }
-  .gt-dispatch-strip { padding: 0 3px; }
+  /* No room for a chip at 390 px (the strip got ~50 px and cut "✕ all" in half, prov 4):
+     the bell's count and Notifications carry the dispatches on a phone. */
+  .gt-dispatch-strip { display: none; }
   .cel-arc-wrap { width: 40px; height: 25px; flex-shrink: 1; min-width: 0; }
   .cel-arc-wrap #cel-svg { width: 100%; height: 25px; }
   .cel-info { flex: 1; min-width: 0; overflow: hidden; }
