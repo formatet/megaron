@@ -16,7 +16,7 @@
 # brandvägg (Redis utan lösenord öppen mot hela LAN — säkerhetsgenomgång 2026-10-21).
 services:
   server:
-    ports:
+    ports: !override     # bara egen port; utan override ärvdes även 8080 från basen (2026-12-01)
       - "${ACC_PORT:-8097}:8080"  # dev äger 8080, den visuella riggen 8099, AI-världen 8096
     env_file: []          # .env är utvecklarens; acceptansvärlden är sin egen
     environment:
