@@ -113,8 +113,8 @@ class FleetComputeTests(unittest.TestCase):
     def test_round_result_splits_into_memory_and_usage(self):
         with tempfile.TemporaryDirectory() as tmp:
             rd = Path(tmp)
-            (rd / "result.json").write_text(json.dumps({"result": "card", "total_cost_usd": 0.25,
-                                                        "usage": {"input_tokens": 10, "output_tokens": 5}}))
+            (rd / "result.json").write_text(json.dumps([{"type": "system"}, {"type": "result", "result": "card",
+                                                        "total_cost_usd": 0.25, "usage": {"input_tokens": 10}}]))
             luna_fleet.record_usage(rd, rd / "summary.md")
             self.assertEqual((rd / "summary.md").read_text(), "card")
             self.assertEqual(json.loads((rd / "usage.json").read_text())["total_cost_usd"], 0.25)

@@ -195,6 +195,8 @@ def record_usage(round_dir, summary):
         result = json.loads((round_dir / "result.json").read_text())
     except (OSError, ValueError):
         return
+    if isinstance(result, list):  # claude -p json is the event list; the last "result" event holds usage
+        result = next((e for e in reversed(result) if isinstance(e, dict) and e.get("type") == "result"), {})
     summary.write_text(result.get("result") or "")
     atomic_json(round_dir / "usage.json", {
         "finished": time.time(), "model": MODEL, "total_cost_usd": result.get("total_cost_usd"),
