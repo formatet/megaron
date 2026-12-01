@@ -473,7 +473,7 @@ func TestTrivialVerbs_AlwaysAvailable(t *testing.T) {
 	f := newFixture(t, pool)
 	cc := f.cc(fakeClock(time.Now()))
 
-	for _, v := range []Verb{canBuild(cc), canCancelBuild(cc), canAllocate(cc)} {
+	for _, v := range []Verb{canBuild(cc), canCancelBuild(cc), canPlace(cc)} {
 		if !v.Available {
 			t.Errorf("%s must be trivially available, got requirements %+v", v.Name, v.Requirements)
 		}

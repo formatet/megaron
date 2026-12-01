@@ -316,6 +316,7 @@ var actionVerbCommands = map[string]string{
 	"recruit":       "keryx recruit %s--list",
 	"rite":          "keryx rite %s--list",
 	"cancel-build":  "keryx cancel-build",
+	"place":         "keryx place %s<good> <hex#> +1",
 	"abandon":       "keryx abandon %s",
 	"message":       "keryx message %s--to <city> --text \"...\"",
 	"reply":         "keryx reply --text \"...\"",

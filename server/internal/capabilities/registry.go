@@ -17,7 +17,7 @@ var checkers = []func(checkContext) Verb{
 	// province
 	canBuild,
 	canCancelBuild,
-	canAllocate,
+	canPlace,
 	canRecruit,
 	canAbandon,
 	// military

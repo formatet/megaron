@@ -38,9 +38,13 @@ func canCancelBuild(cc checkContext) Verb {
 		"Cancel a queued building and refund its costs.", nil)
 }
 
-func canAllocate(cc checkContext) Verb {
-	return verb("allocate", CategoryProvince,
-		"Set the share of population working each producible good.", nil)
+// canPlace replaced canAllocate (2026-12-01): the share-of-population
+// `allocate` verb was torn out with the placement model (P4), but this
+// catalogue kept offering it — the AI fleet tried `keryx allocate` in its first
+// hour. Labour is one citizen on one hex or building slot.
+func canPlace(cc checkContext) Verb {
+	return verb("place", CategoryProvince,
+		"Put a free citizen to work on a hex (`keryx place`) or a building slot (`keryx staff`); -1 frees one.", nil)
 }
 
 // CanRecruit exposes the aggregate recruit affordance to action listings.
