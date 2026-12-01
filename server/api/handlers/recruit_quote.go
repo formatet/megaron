@@ -48,7 +48,7 @@ func recruitReasons(kind string, population int, buildings map[string]bool, stoc
 			label = "timber (or cedar)"
 		}
 		if !province.GoodsAffordable(have, need) {
-			reasons = append(reasons, fmt.Sprintf("needs %g %s (have %g)", need, label, have))
+			reasons = append(reasons, fmt.Sprintf("needs %g %s (have %g)", math.Ceil(need*10-1e-9)/10, label, math.Floor(have*10+1e-9)/10))
 		}
 	}
 	if unit.CategoryOf(unit.Type(kind)) == unit.CategoryNaval && pendingShips >= 10 {
