@@ -103,3 +103,28 @@ class LunaCommandTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FleetComputeTests(unittest.TestCase):
+    def test_first_command_of_the_prompt_is_allowed(self):
+        self.assertEqual(validate_args(["dossier"]), ["dossier"])
+        self.assertEqual(validate_args(["unit", "repair", "--help"])[0], "unit")
+
+    def test_round_result_splits_into_memory_and_usage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rd = Path(tmp)
+            (rd / "result.json").write_text(json.dumps({"result": "card", "total_cost_usd": 0.25,
+                                                        "usage": {"input_tokens": 10, "output_tokens": 5}}))
+            luna_fleet.record_usage(rd, rd / "summary.md")
+            self.assertEqual((rd / "summary.md").read_text(), "card")
+            self.assertEqual(json.loads((rd / "usage.json").read_text())["total_cost_usd"], 0.25)
+
+    def test_spend_counts_only_rounds_after_the_cut(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(luna_fleet, "ROOT", Path(tmp)):
+            for n, (when, usd) in enumerate([(100, 1.0), (200, 2.0), (300, 4.0)]):
+                d = Path(tmp) / "p" / "rounds" / str(n)
+                d.mkdir(parents=True)
+                atomic_json(d / "usage.json", {"finished": when, "total_cost_usd": usd,
+                                               "usage": {"output_tokens": 7}})
+            spent = luna_fleet.spend_since(150)
+            self.assertEqual((spent["usd"], spent["rounds"], spent["output_tokens"]), (6.0, 2, 14))

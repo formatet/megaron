@@ -1,5 +1,5 @@
 [Unit]
-Description=Six Megaron Luna-low players (60s/tick playtest)
+Description=Six Megaron Haiku players in the local AI world (tools/aiworld.sh)
 After=network-online.target
 
 [Service]

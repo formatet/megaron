@@ -12,7 +12,7 @@ import time
 import urllib.error
 import urllib.request
 
-ALLOWED = set("status me founding join map city cities goods army unit notifications codex actions brief build cancel-build place staff idle roster recruit reinforce disband demolish rite allocate message messenger inbox outbox runners reply trade-offer trade-accept trade-decline trade-cancel transfer cargo diplomacy sightings storms places ticklog passage call-back recall redirect march settlements roads build-road route routes route-pause route-resume route-delete retreat-default occupation abandon rise leave help".split())
+ALLOWED = set("dossier actions steps status me founding join map hex city cities goods army unit notifications letters gossip dispatches codex build cancel-build place staff recruit reinforce disband demolish rite rich-offering message inbox outbox runners reply trade-offer trade-accept trade-decline trade-cancel market-board transfer cargo sightings storms places ticklog passage call-back recall redirect march roads build-road route routes route-pause route-resume route-delete retreat-default occupation abandon report rise leave help".split())
 LIMIT = 24
 
 
@@ -59,7 +59,7 @@ def validate_args(args):
         raise ValueError("Use an ordinary player Keryx verb; account/admin/shell commands are unavailable")
     if any(a.startswith(("--server", "--token", "--config")) for a in args):
         raise ValueError("Connection overrides are unavailable")
-    if args[0] == "unit" and len(args) > 1 and args[1] not in ("list", "show", "cancel-training", "lay-up", "fit-out", "march", "stance", "load", "unload", "recall", "redirect", "reinforce", "build-road", "help", "--help"):
+    if args[0] == "unit" and len(args) > 1 and args[1] not in ("list", "show", "cancel-training", "lay-up", "fit-out", "march", "patrol", "pickup", "post", "repair", "retreat-order", "stance", "load", "unload", "recall", "redirect", "reinforce", "build-road", "help", "--help"):
         raise ValueError("Unknown player unit command")
     return args
 

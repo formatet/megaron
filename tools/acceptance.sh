@@ -21,8 +21,11 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PROJECT=megaron-acc
-BASE=http://localhost:8097
+# ACC_PROJECT/ACC_PORT ger en andra, lika isolerad rigg bredvid (AI-flottans
+# värld, tools/aiworld.sh, 2026-12-01) utan att röra acceptansriggen.
+PROJECT=${ACC_PROJECT:-megaron-acc}
+case "$PROJECT" in megaron-acc|megaron-ai) ;; *) echo "acceptance: okänt projekt $PROJECT" >&2; exit 1 ;; esac
+BASE=http://localhost:${ACC_PORT:-8097}
 API="$BASE/api/v1"
 DC=(docker compose -p "$PROJECT" -f "$ROOT/docker-compose.yml" -f "$ROOT/docker-compose.acceptance.yml")
 

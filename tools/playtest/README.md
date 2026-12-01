@@ -1,5 +1,15 @@
 # Luna playtest fleet
 
+**2026-12-01: the fleet plays its own local world** (`tools/aiworld.sh up`, port 8096,
+32x26 ≈ 200 land hexes for six players, 120 s/tick) — not the live world, which is
+48x48 with tin ~31 sea hexes from copper and never brought a sparse fleet to bronze.
+`~/.local/state/megaron-luna/fleet.json` names server, world, `round_gap_ticks` and
+`daily_cap_usd`. Each round writes `usage.json` (tokens + API-equivalent cost from
+`claude -p --output-format json`); `luna_fleet.py status` prints today's sum and the
+controller starts no new round once the day's cap is reached. New world:
+`register` (accounts + join, random passwords in each config), then `setup`.
+The pre-2026-12-01 state (dead world `2178e795`) is in `~/.local/state/megaron-luna-arkiv-20261201/`.
+
 Six independent Claude Haiku players (GPT-6 Luna until 2026-10-21) in the existing 40×40 test world, driven
 by ordinary Keryx. The controller has no database access. It reads the public
 world clock, runs at most two players concurrently, waits five ticks after each

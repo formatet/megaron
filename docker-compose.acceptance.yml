@@ -17,7 +17,7 @@
 services:
   server:
     ports:
-      - "8097:8080"       # dev äger 8080, den visuella riggen 8099
+      - "${ACC_PORT:-8097}:8080"  # dev äger 8080, den visuella riggen 8099, AI-världen 8096
     env_file: []          # .env är utvecklarens; acceptansvärlden är sin egen
     environment:
       DATABASE_URL: postgres://poleia:poleia@postgres:5432/poleia?sslmode=disable
@@ -39,5 +39,5 @@ services:
       # servern starta, vilket är rätt.
       MAP_WIDTH: "${ACC_MAP_WIDTH:-30}"
       MAP_HEIGHT: "${ACC_MAP_HEIGHT:-20}"
-      WORLD_NAME: Acceptance
+      WORLD_NAME: "${ACC_WORLD_NAME:-Acceptance}"
       POLEIA_ADMIN_KEY: acceptance-admin-key
