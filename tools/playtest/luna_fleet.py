@@ -24,8 +24,10 @@ from luna_command import atomic_json, refresh_config
 
 HERE = Path(__file__).resolve().parent
 ROOT = Path.home() / ".local/state/megaron-luna"
-PLAYERS = ("hephaistos", "talthybios", "pheidon", "damon", "kleio", "lykon")
+PLAYERS = ("hephaistos", "talthybios", "pheidon", "damon", "kleio", "lykon", "nausikaa")
 MODEL = "claude-haiku-5-5"
+# One Sonnet player beside the Haiku fleet (Timothy 2026-12-01): does the stronger model get further?
+MODELS = {"nausikaa": "claude-sonnet-5-5"}
 DEFAULTS = {"server": "http://localhost:8096", "world": "", "round_gap_ticks": 30, "daily_cap_usd": 20.0}
 
 
@@ -132,7 +134,7 @@ def _run_round(name):
     round_dir.mkdir(mode=0o700)
     gap = int(fleet_config()["round_gap_ticks"])
     base = dict(player=name, round=number, begin_tick=begin_tick, next_tick=begin_tick + gap,
-                state="running", model=MODEL, started=time.time())
+                state="running", model=MODELS.get(name, MODEL), started=time.time())
     atomic_json(status_file, base)
     try:
         refresh_config(profile / "config.json")
@@ -141,7 +143,7 @@ def _run_round(name):
         prompt = (HERE / "luna_prompt.md").read_text() + f"\nYour player account: {name}. Current game day at start: {begin_tick}.\nYour own previous state card:\n{note}\n"
         # Claude Haiku plays (Timothy 2026-10-21) so Codex quota goes to development.
         # json output carries the final text plus usage and cost (compute log, 2026-12-01).
-        command = ["claude", "-p", "--model", MODEL, "--permission-mode", "dontAsk",
+        command = ["claude", "-p", "--model", MODELS.get(name, MODEL), "--permission-mode", "dontAsk",
                    "--allowedTools", "Bash(./kx:*)", "--strict-mcp-config", "--no-session-persistence",
                    "--output-format", "json"]
         env = dict(os.environ, MEGARON_LUNA_ROUND=str(round_dir))
@@ -199,7 +201,7 @@ def record_usage(round_dir, summary):
         result = next((e for e in reversed(result) if isinstance(e, dict) and e.get("type") == "result"), {})
     summary.write_text(result.get("result") or "")
     atomic_json(round_dir / "usage.json", {
-        "finished": time.time(), "model": MODEL, "total_cost_usd": result.get("total_cost_usd"),
+        "finished": time.time(), "model": MODELS.get(round_dir.parent.parent.name, MODEL), "total_cost_usd": result.get("total_cost_usd"),
         "usage": result.get("usage"), "num_turns": result.get("num_turns"),
         "duration_ms": result.get("duration_ms"), "is_error": result.get("is_error")})
 
