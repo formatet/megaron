@@ -513,7 +513,7 @@ export async function openMarchCtx(dest, screenX, screenY) {
   onColonizeToggle();
 
   openMobilePanel(marchCtx, closeMarchCtx, { popup: true });
-  marchCtx.style.display = 'block';
+  marchCtx.style.display = 'flex'; // column: header · scrolling body · forecast · March → (map.html)
   positionMarchCtx(screenX, screenY);
 
   loadMarchCities();

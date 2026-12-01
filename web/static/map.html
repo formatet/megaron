@@ -290,6 +290,9 @@
     <span id="mctx-name" class="mctx-title"></span>
     <button class="mctx-close" onclick="closeMarchCtx()">✕</button>
   </div>
+  <!-- A fixed-size dialog (prov 4): only this body scrolls; the forecast and
+       March → stay pinned at the bottom whatever loads above them. -->
+  <div class="mctx-body">
   <div id="mctx-hint" style="padding:.35rem .55rem .15rem;font-size:.72rem;color:var(--text-dim)"></div>
   <div class="mctx-city-row" id="mctx-city-row">
     <label for="mctx-city">Or pick a known city (optional)</label>
@@ -326,13 +329,15 @@
     </select>
   </div>
   </details>
+  </div>
+  <!-- Arrival forecast before dispatch and receipt after dispatch — owned by ui/time.js
+       via marchctx.js; hexval owns the rest of the panel. Above the button, inside the
+       fixed frame: it shrinks the body, never moves the button. -->
+  <div class="mctx-eta" id="mctx-eta" aria-live="polite" style="display:none"></div>
   <div class="mctx-foot">
     <button class="mctx-send" id="mctx-send" onclick="sendMarch()">March →</button>
     <span class="mctx-error" id="mctx-err"></span>
   </div>
-  <!-- Arrival forecast before dispatch and receipt after dispatch — owned by ui/time.js
-       via marchctx.js; hexval owns the rest of the panel. -->
-  <div class="mctx-eta" id="mctx-eta" aria-live="polite" style="display:none"></div>
 </div>
 
 <style>
@@ -462,10 +467,14 @@
   background: var(--bg-panel); border: 2px solid var(--border);
   box-shadow: inset 1px 1px 0 var(--bg-raised), inset -1px -1px 0 var(--border-in), 3px 3px 0 #1C1C1C;
   font-size: .82rem; color: var(--text);
-  /* The menu grows async (unit list, colonize forecast) — never let it extend
-     past the viewport, or the send button becomes unreachable. */
-  max-height: calc(100vh - 16px); overflow-y: auto;
+  /* Fixed size (prov 4, 2026-12-01): the unit list and the colony forecast load
+     after opening and pushed March → out of view. Header, forecast and button are
+     fixed rows; only .mctx-body scrolls. Never taller than the viewport. */
+  height: min(34rem, calc(100vh - 16px)); max-height: calc(100vh - 16px);
+  flex-direction: column; overflow: hidden;
 }
+.mctx-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.mctx-header, .mctx-foot { flex: 0 0 auto; }
 .mctx-header {
   background: var(--border); padding: .35rem .6rem;
   display: flex; align-items: center; justify-content: space-between;
@@ -510,7 +519,7 @@
 .mctx-send:hover { background: var(--bg-raised); border-color: var(--accent); }
 .mctx-error { font-size: .72rem; color: var(--accent); flex: 1 0 100%; }
 .mctx-error:empty { display: none; }
-.mctx-eta { padding: .3rem .6rem .45rem; font-size: .73rem; color: var(--safe); }
+.mctx-eta { padding: .3rem .6rem .45rem; font-size: .73rem; color: var(--safe); flex: 0 1 auto; max-height: 9rem; overflow-y: auto; border-top: 1px solid var(--border); }
 
 /* World name hint in topbar area */
 .map-page-hint {
