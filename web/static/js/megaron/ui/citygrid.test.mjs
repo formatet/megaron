@@ -19,7 +19,7 @@ globalThis.document ??= {
 globalThis.window ??= { addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) };
 globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
 
-const { placementOutcome, refusalText, selectionKey, takeLabel, goodRowHTML, cityBuildingsHTML,placementTargetKey, sortGoods, shipyardShareNote, hexWorkersLine, syncFreeToWork, placesNote, freeHint } = await import('./citygrid.js');
+const { placementOutcome, refusalText, selectionKey, takeLabel, goodRowHTML, cityBuildingsHTML,placementTargetKey, sortGoods, shipyardShareNote, hexWorkersLine, ratesWithPlacements, syncFreeToWork, placesNote, freeHint } = await import('./citygrid.js');
 
 // The refusal sentences below are copied verbatim from the server
 // (api/handlers/settlement_placement.go) — they are the actual bodies this
@@ -373,4 +373,14 @@ test('prov 4: a placement refusal sits under the clicked row, not at the bottom 
   insertGridNote(detail, { name: 'refusal' }, { after: { ...node('gone row'), isConnected: false } });
   insertGridNote(detail, { name: 'build answer' }, { top: true });
   assert.deepEqual(log, ['refusal after grain row', 'refusal at end', 'build answer after title']);
+});
+
+// Prov 5 (2026-12-01): "Your citizens here: stone 2, timber 1" stood above "Nobody here makes
+// stone or timber." — the rates were the forecast read when the drawer opened, before the placement.
+test('a good with citizens placed on it is never "made by nobody"', async () => {
+  const { nobodyMakesLine } = await import('./build_rows.js');
+  const hexes = [{ goods: [{ good_key: 'stone', placed_ordinals: [1, 2] }, { good_key: 'timber', placed_ordinals: [3] }, { good_key: 'copper' }] }];
+  const live = ratesWithPlacements({ stone: 0, timber: 0, copper: 0 }, hexes);
+  assert.equal(nobodyMakesLine(['stone', 'timber', 'copper'], live), 'Nobody here makes copper.');
+  assert.equal(ratesWithPlacements(null, hexes), null);
 });

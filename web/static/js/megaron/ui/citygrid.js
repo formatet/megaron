@@ -62,6 +62,14 @@ export function shipyardShareNote(workers, sharing) {
   return `${workers} worker${workers === 1 ? '' : 's'} shared by ${sharing} ships`;
 }
 
+// The forecast rates are read once when the drawer opens; a citizen placed since then makes that good,
+// so the build list must not say "Nobody here makes" it (prov 5, 2026-12-01).
+export function ratesWithPlacements(rates, hexes) {
+  if (!rates) return rates;
+  const made = new Set((hexes || []).flatMap(h => (h.goods || []).filter(g => (g.placed_ordinals || []).length > 0).map(g => g.good_key)));
+  return Object.fromEntries(Object.entries(rates).map(([k, v]) => [k, made.has(k) ? Math.max(v, 1e-6) : v]));
+}
+
 // The line under a hex's title: where this city's own citizens stand on the hex, so a row with none
 // ("None of yours") is read against the hex's real workers.
 export function hexWorkersLine(goods) {
@@ -493,7 +501,7 @@ export async function renderGubbeGrid(containerEl, provinceID, centerQ, centerR,
     if (pick) {
       // Pick mode: only the build row for the chosen type, on an eligible hex.
       const hex = g.dataset.target === 'hex' && hexes.find(h => h.hex_ordinal === Number(g.dataset.ordinal));
-      const rows = hex ? hexRowsHTML(catalogue, opts, hex.hex_q, hex.hex_r, pick.type, stock, rates) : '';
+      const rows = hex ? hexRowsHTML(catalogue, opts, hex.hex_q, hex.hex_r, pick.type, stock, ratesWithPlacements(rates, hexes)) : '';
       detail.innerHTML = hex
         ? `<div class="dsec-title">(${hex.hex_q},${hex.hex_r}) — ${terrainLabel(hex.terrain)}</div>${rows || `<p class="empty-state">A ${esc(pickName)} cannot be built here.</p>`}`
         : `<p class="empty-state">A ${esc(pickName)} is built on a catchment hex, not in the city.</p>`;
@@ -503,7 +511,7 @@ export async function renderGubbeGrid(containerEl, provinceID, centerQ, centerR,
       const ordinal = Number(g.dataset.ordinal);
       const hex = hexes.find(h => h.hex_ordinal === ordinal);
       if (!hex) return;
-      const buildHere = hexRowsHTML(catalogue, opts, hex.hex_q, hex.hex_r, undefined, stock, rates);
+      const buildHere = hexRowsHTML(catalogue, opts, hex.hex_q, hex.hex_r, undefined, stock, ratesWithPlacements(rates, hexes));
       detail.innerHTML = `
         <div class="dsec-title">(${hex.hex_q},${hex.hex_r}) — ${terrainLabel(hex.terrain)}</div>
         ${isNavigable(hex.terrain)?stormHexPanelHTML(hex.hex_q,hex.hex_r):''}
