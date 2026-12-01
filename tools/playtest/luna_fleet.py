@@ -260,7 +260,7 @@ def main():
                           "daily_cap_usd": cfg["daily_cap_usd"], "capped": today["usd"] >= float(cfg["daily_cap_usd"])}))
         for name in PLAYERS:
             path = ROOT / name / "status.json"
-            print(path.read_text().strip() if path.exists() else json.dumps({"player": name, "state": "not_started"}))
+            print(json.dumps(json.loads(path.read_text())) if path.exists() else json.dumps({"player": name, "state": "not_started"}))
 
 
 if __name__ == "__main__":
