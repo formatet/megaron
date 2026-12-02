@@ -97,7 +97,7 @@ function restoreDraft() {
   for(const [id,value] of Object.entries(saved)){const c=document.getElementById(id);if(c){if(c.type==='radio')c.checked=value;else c.value=value;}}
   dipToggleKind('letter-compose');
 }
-function toolbar(title='') { return `<div class="letters-toolbar"><button class="btn-small" data-letters-back>Letters</button><strong>${esc(title)}</strong><button class="btn-small" data-write-list>Write</button></div>`; }
+function toolbar(title='') { return `<div class="letters-toolbar"><button class="btn-small" data-letters-back>Letters</button><strong>${esc(title)}</strong>${title==='Write'?'':'<button class="btn-small" data-write-list>Write</button>'}</div>`; }
 function bindToolbar(el) {
   el.querySelector('[data-write-list]')?.addEventListener('click',showWriteList);
   el.querySelector('[data-letters-back]')?.addEventListener('click',()=>{rememberDraft();currentPerson=null;draftDestination=null;return loadDipThreads();});
@@ -138,7 +138,7 @@ async function showWriteList() {
     if(generation!==requestGeneration||world!==State.WORLD_ID||lettersRoot()!==el)return;
     const contacts=new Set(writableCities().map(p=>p.settlement_id));const people=new Map();
     for(const c of cities){if(c.own||!contacts.has(c.settlement_id))continue;const key=c.owner_id || c.owner;if(!people.has(key))people.set(key,{name:c.owner,cities:[]});people.get(key).cities.push(c);}
-    el.innerHTML=toolbar('Write')+[...people.values()].map(p=>`<section class="dsec"><strong>${esc(p.name)}</strong>${p.cities.map(c=>`<div class="stat-row"><span>${esc(c.name)}</span><button class="btn-small" data-write="${esc(c.settlement_id)}">Write</button></div>`).join('')}</section>`).join('')+(people.size?'':'<p class="empty-state">No Wanax you can reach yet.</p>');
+    el.innerHTML=toolbar('Write')+[...people.values()].map(p=>`<section class="dsec"><strong>${esc(p.name)}</strong>${p.cities.map(c=>`<div class="stat-row"><span>${esc(c.name)}</span><button class="btn-small" data-write="${esc(c.settlement_id)}">Write</button></div>`).join('')}</section>`).join('')+(people.size?'':'<p class="empty-state">No Wanax you can reach yet — a city opens to letters once your messenger or march has been there.</p>');
     bindToolbar(el);el.querySelectorAll('[data-write]').forEach(b=>b.addEventListener('click',()=>dipWrite(b.dataset.write)));
   }catch(_){if(generation===requestGeneration)el.innerHTML=toolbar('Write')+'<p class="empty-state">Could not load contacts.</p>';bindToolbar(el);}
 }
