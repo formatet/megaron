@@ -14,7 +14,7 @@ import (
 
 // applyOracleMemory is a new effect, leaving legacy oracle outcomes unchanged.
 // It adds only unknown terrain to memory and never creates an eye or activity.
-func (h *SettlementHandler) applyOracleMemory(ctx context.Context, tx pgx.Tx, worldID, playerID uuid.UUID, spec religion.PrayerSpec) (map[string]any, string, error) {
+func (h *SettlementHandler) applyOracleMemory(ctx context.Context, tx pgx.Tx, worldID, playerID, settlementID uuid.UUID, spec religion.PrayerSpec) (map[string]any, string, error) {
 	eyes := loadLiveEyes(ctx, h.pool, worldID, playerID, h.clk.Now())
 	remembered := loadRememberedTiles(ctx, h.pool, worldID, playerID)
 	graph, err := province.LoadTileGraph(ctx, tx, worldID)
@@ -72,5 +72,12 @@ func (h *SettlementHandler) applyOracleMemory(ctx context.Context, tx pgx.Tx, wo
 	if c.ore == "incense" {
 		source = "a source of incense"
 	}
-	return map[string]any{"revealed_ore": map[string]any{"q": c.p.Q, "r": c.p.R, "ore": c.ore}, "revealed_tiles": revealed, "tier": "remembered"}, fmt.Sprintf("Potnia marks %s at (%d,%d) and the unknown ground around it as memory — no living eyes are there.", source, c.p.Q, c.p.R), nil
+	// How far from the city that prayed (prov 5: a bare coordinate gave no sense of distance).
+	var cityName string
+	var cq, cr int
+	if err := tx.QueryRow(ctx, `SELECT s.name,p.map_q,p.map_r FROM settlements s JOIN provinces p ON p.id=s.province_id WHERE s.id=$1`, settlementID).Scan(&cityName, &cq, &cr); err != nil {
+		return nil, "", err
+	}
+	from := fmt.Sprintf(", %d hexes from %s,", hexgrid.Distance(hexgrid.Coord{Q: cq, R: cr}, hexgrid.Coord{Q: c.p.Q, R: c.p.R}), cityName)
+	return map[string]any{"revealed_ore": map[string]any{"q": c.p.Q, "r": c.p.R, "ore": c.ore}, "revealed_tiles": revealed, "tier": "remembered"}, fmt.Sprintf("Potnia marks %s at (%d,%d)%s and the unknown ground around it as memory — no living eyes are there.", source, c.p.Q, c.p.R, from), nil
 }

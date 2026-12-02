@@ -972,7 +972,7 @@ func (h *SettlementHandler) Rite(w http.ResponseWriter, r *http.Request) {
 	if success {
 		switch spec.EffectType {
 		case religion.EffectOracleMemory:
-			effectPayload, message, err = h.applyOracleMemory(r.Context(), tx, worldID, playerID, spec)
+			effectPayload, message, err = h.applyOracleMemory(r.Context(), tx, worldID, playerID, settlementID, spec)
 		case religion.EffectGarrisonDefense, religion.EffectBattleFrenzy:
 			durationTicks = religion.DurationTicks(combat.GarrisonDefenseTicks, giftFactor)
 			until := nowTick + durationTicks
