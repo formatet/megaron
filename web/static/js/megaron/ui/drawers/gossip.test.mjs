@@ -54,3 +54,9 @@ test('renderRumourRowHTML: a 0-hop rumour carries no distance qualifier', () => 
 });
 
 test('a truthful divine omen is distinguished from a rumour',()=>{const html=renderRumourRowHTML({...GOSSIP_ROW,category:'omen',omen:{true:true,precision:1}});assert.match(html,/<i>Omen<\/i>/);assert.doesNotMatch(html,/<i>Rumour<\/i>/);});
+
+test('category reads as words and is not repeated on an Omen row (prov 6)', () => {
+  assert.match(renderRumourRowHTML({ ...GOSSIP_ROW, category: 'divine_wrath' }), / · divine wrath </);
+  const omen = renderRumourRowHTML({ ...GOSSIP_ROW, category: 'omen', omen: { true: true, precision: 1 } });
+  assert.doesNotMatch(omen, /· omen/);
+});
