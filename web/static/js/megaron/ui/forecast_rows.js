@@ -23,7 +23,9 @@ export function forecastRows(p, label = t => t) {
   const deposit = field => {
     if (!hasCatchment) return 'unknown';
     const n = known.filter(c => c[field]).length;
-    return n > 0 ? plural(n, 'hex', 'hexes') : 'none seen';
+    if (n > 0) return plural(n, 'hex', 'hexes');
+    const unseen = p.catchment.length - known.length;
+    return unseen > 0 ? `none seen, ${plural(unseen, 'hex', 'hexes')} unexplored` : 'none here';
   };
 
   const g = p.grain || {};

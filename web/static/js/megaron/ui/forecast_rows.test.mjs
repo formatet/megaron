@@ -24,8 +24,8 @@ test('forecast rows give whole numbers, not yes/no', () => {
   assert.match(t, /Timber: up to 7 a game day, fully worked/);
   assert.match(t, /Stone: up to 25 a game day, fully worked/);
   assert.match(t, /Copper: 2 hexes/);
-  assert.match(t, /Tin: none seen/);
-  assert.match(t, /Silver: none seen/);
+  assert.match(t, /Tin: none seen, 1 hex unexplored/);
+  assert.match(t, /Silver: none seen, 1 hex unexplored/);
   assert.match(t, /Food: 8 grain \+ 0 fish a game day, your people eat 20/);
   assert.match(t, /Ships: no ships ever — inland/);
   assert.doesNotMatch(t, /\byes\b/);
@@ -37,6 +37,8 @@ test('two different sites read differently', () => {
   assert.match(b, /Silver: 1 hex\b/);
   assert.match(b, /Stone: none/);
   assert.match(b, /Ships: yes, coast/);
+  // Prov 5: "none seen" did not say whether anyone had looked. Every hex known = none here.
+  assert.match(b, /Tin: none here/);
 });
 
 test('ground row counts known hexes by terrain, most common first', () => {
