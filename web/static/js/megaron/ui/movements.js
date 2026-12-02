@@ -19,7 +19,7 @@ const INTENT_WORDS = {
 export function marchIntentWords(intent) { return INTENT_WORDS[intent] || String(intent || '').replace(/_/g, ' '); }
 
 // warMovements returns { outgoing, incoming }, each a list of
-// { title, target_q, target_r, origin_q, origin_r, arrives_at }.
+// { title, target_q, target_r, origin_q, origin_r, arrives_at, arrival_tick }.
 // title is the unit/column line without the place name — the caller names
 // the place, since only it knows how (search shows coords, War shows names).
 export function warMovements({ units = [], foreign = [], provinces = [] }) {
@@ -30,6 +30,7 @@ export function warMovements({ units = [], foreign = [], provinces = [] }) {
       target_q: u.target_q, target_r: u.target_r,
       origin_q: u.q, origin_r: u.r,
       arrives_at: u.arrives_at,
+      arrival_tick: u.arrival_tick,
     }));
 
   // A foreign march never discloses its target (Timothy 2026-09-26, "likrikta

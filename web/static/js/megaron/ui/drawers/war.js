@@ -299,7 +299,7 @@ function renderWarMovements() {
     html += '<div class="dsec"><div class="dsec-title">Your Marches</div>';
     html += outgoing.map(m => '<div class="obj-card">'
       + '<div class="obj-icon">⚔</div>'
-      + '<div class="obj-info"><div class="obj-name">' + esc(m.title) + ' → ' + placeName(m.target_q, m.target_r) + '</div><div class="obj-sub">Arrives ' + arrivalHTML(m.arrives_at) + ' · recall/redirect in the Forces tab</div></div>'
+      + '<div class="obj-info"><div class="obj-name">' + esc(m.title) + ' → ' + placeName(m.target_q, m.target_r) + '</div><div class="obj-sub">Arrives ' + arrivalHTML(m.arrives_at, m.arrival_tick) + ' · recall/redirect in the Forces tab</div></div>'
       + '</div>').join('');
     html += '</div>';
   } else {

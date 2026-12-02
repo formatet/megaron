@@ -52,3 +52,13 @@ test('the map glow lights own cities a foreign march seems bound for — never a
   });
   assert.deepEqual([...keys], ['0,0']);
 });
+
+// Prov 5 (2026-12-01): the Forces tab said "arrives ≈ today 23:59" and the Marches tab
+// "Arrives ≈ tomorrow 00:00" for the same ship — Forces read the arrival tick, Marches the stamp.
+test('an own march carries its authoritative arrival tick to the Marches tab', () => {
+  const { outgoing } = warMovements({
+    provinces,
+    units: [{ status: 'marching', display_name: 'Harbor Light', q: 0, r: 0, target_q: 5, target_r: 5, arrives_at: '2026-09-27T10:00:00Z', arrival_tick: 42 }],
+  });
+  assert.equal(outgoing[0].arrival_tick, 42);
+});
