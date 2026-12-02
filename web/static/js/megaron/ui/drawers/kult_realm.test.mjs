@@ -7,7 +7,7 @@ test('three temples and two gods in different cities retain separate city action
  const prayers=temples.map(t=>({id:t.god_id,settlement_id:t.settlement_id,city_name:t.city_name,temple:t.name,name:'Prayer',min_kharis:5,has_temple:true}));
  const html=realmKultHTML({temples,prayers,unbuilt_temples:[{name:'Potnia',city_name:'Kommos',province_id:'p3'}]},'temples',p=>`action:${p.id}`);
  assert.equal((html.match(/data-cult-temple=/g)||[]).length,3);
- for(const t of temples){assert.ok(html.includes(t.city_name));assert.ok(html.includes(`data-cult-city="${t.province_id}"`));assert.ok(html.includes(`data-cult-demolish="${t.id}"`));}
+ for(const t of temples){assert.ok(html.includes(t.city_name));assert.ok(html.includes(`data-cult-staff="${t.province_id}" data-god="${t.god_id}"`));assert.ok(html.includes(`data-cult-demolish="${t.id}"`));}
  assert.ok(html.indexOf('data-cult-temple="three"')<html.indexOf('Not built'));
  assert.ok(html.includes('action:s2__asterion'));assert.ok(html.includes('action:s3__asterion'));
  assert.ok(html.includes('data-cult-panel="temples">'));assert.ok(html.includes('data-cult-panel="prayers" hidden'));
@@ -72,4 +72,11 @@ test('temple stock: one decimal, rounded down, only goods held (prov 6)', () => 
  assert.doesNotMatch(html,/bronze|cedar/);
  const empty=realmKultHTML({temples:[{...t,offer:{...t.offer,stock:{timber:0}}}],prayers:[],unbuilt_temples:[]},'temples');
  assert.match(empty,/Stock: nothing</);
+});
+
+test('built temple: Manage in City carries the city and god for the worker row (prov 6)', () => {
+ const t={id:'t',name:'Potnia',god_id:'potnia',city_name:'C',province_id:'p1',level:1,staffed:0,capacity:2,offer:{parts:[]}};
+ const html=realmKultHTML({temples:[t],prayers:[],unbuilt_temples:[{name:'Poseidon',city_name:'C',province_id:'p1',god_id:'poseidon'}]},'temples');
+ assert.ok(html.includes('data-cult-staff="p1" data-god="potnia">Manage in City'));
+ assert.ok(html.includes('data-cult-city="p1">Open City to build'));
 });

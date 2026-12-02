@@ -53,6 +53,8 @@ export async function loadKultDrawer() {
   el.querySelectorAll?.('[data-cult-demolish]').forEach(button=>button.addEventListener('click',()=>demolishCultTemple(view.temples.find(t=>t.id===button.dataset.cultDemolish))));
   el.querySelectorAll?.('[data-cult-rich-on]').forEach(button=>button.addEventListener('click',()=>setRichOffering(button.dataset.cultRichOn,el.querySelector('[data-cult-rich-good="'+button.dataset.cultRichOn+'"]')?.value)));
   el.querySelectorAll?.('[data-cult-rich-off]').forEach(button=>button.addEventListener('click',()=>setRichOffering(button.dataset.cultRichOff,null)));
+  // A built temple opens on its own worker row, not the plain City drawer (prov 6: 0/2 workers for ~30 game days).
+  el.querySelectorAll?.('[data-cult-staff]').forEach(button=>button.addEventListener('click',async()=>(await import('./city.js')).openCityFromDispatch({type:'staff',id:button.dataset.cultStaff,building:'temple',god:button.dataset.god||null})));
   el.querySelectorAll?.('[data-cult-city]').forEach(button=>button.addEventListener('click',()=>window.openCitySettlement(button.dataset.cultCity)));
  }catch(error){if(seq===kultLoadSeq&&world===State.WORLD_ID)el.innerHTML='<p class="empty-state">Could not load your realm’s cult. Try again.</p>';}
 }
