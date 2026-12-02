@@ -178,7 +178,7 @@ test('freighting ship shows real provisions, final ration and empty hold without
 test('ORDER28: paused builds and repairs explain missing workers without a stale ETA',()=>{
  for (const status of ['forming','repairing']) {
   const html=renderUnitCard(unit({type:'ship',category:'naval',status,shipyard_waiting:true,build_complete_at:'2099-01-01T12:00:00Z'}));
-  assert.match(html,/waiting for shipyard workers/);
+  assert.match(html,/waiting for shipyard workers — staff the Shipyard in City/);
   assert.doesNotMatch(html,/ready |2099/);
  }
 });

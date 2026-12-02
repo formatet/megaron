@@ -61,7 +61,7 @@ func TestPaidShipyardOrdersPrintWaiting(t *testing.T) {
 	recruit := recruitCmd()
 	recruit.SetArgs([]string{"--unit", "galley"})
 	out, err := captureStdout(t, recruit.Execute)
-	if err != nil || !strings.Contains(strings.ToLower(out), "waiting for shipyard workers") || strings.Contains(out, "Ready ") {
+	if err != nil || !strings.Contains(strings.ToLower(out), "waiting for shipyard workers") || !strings.Contains(out, "keryx staff shipyard +1") || strings.Contains(out, "Ready ") {
 		t.Fatalf("%s %v", out, err)
 	}
 	repair := unitRepairCmd()

@@ -125,7 +125,7 @@ func recruitCmd() *cobra.Command {
 					fmt.Printf("Building 1 %s\n", unit)
 				}
 				if resp.ShipyardWaiting {
-					fmt.Println("Waiting for shipyard workers — paid order; work resumes when the shipyard is staffed.")
+					fmt.Println("Waiting for shipyard workers — paid order; work starts when the shipyard is staffed: `keryx staff shipyard +1`.")
 				} else if !resp.CompleteAt.IsZero() {
 					fmt.Printf("Ready %s — not deployable until then (`keryx unit list` shows the ETA).\n",
 						gameETA(c, resp.CompleteAt))

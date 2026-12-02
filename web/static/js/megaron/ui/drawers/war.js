@@ -31,6 +31,9 @@ import { roadPanelHTML, roadOrderBody, parseHex } from '../roadorder.js';
 let recallAllResult = '';
 let recallAllBusy = false;
 
+// Where to put them, not only that they are missing (prov 6: 'had to find where to staff the shipyard').
+const SHIPYARD_WAITING = 'waiting for shipyard workers — staff the Shipyard in City';
+
 
 // "ready <eta>" while still building/training, collapsing to a bare "ready"
 // once complete (fmtArrival's doneWord already reads "ready" — this just
@@ -338,8 +341,8 @@ async function warRecruit(provinceID, unitType, name = '') {
     accepted: async data => {
       const label = unitTypeLabel(unitType);
       let receipt = data.names?.length
-        ? 'Order received: building ' + data.names.join(', ') + ' — ' + (data.shipyard_waiting ? 'waiting for shipyard workers' : readyWord(data.complete_at))
-        : 'Order received: ' + (data.pop_drawn || data.men || 100) + ' ' + label + ' — ' + (data.shipyard_waiting ? 'waiting for shipyard workers' : readyWord(data.complete_at));
+        ? 'Order received: building ' + data.names.join(', ') + ' — ' + (data.shipyard_waiting ? SHIPYARD_WAITING : readyWord(data.complete_at))
+        : 'Order received: ' + (data.pop_drawn || data.men || 100) + ' ' + label + ' — ' + (data.shipyard_waiting ? SHIPYARD_WAITING : readyWord(data.complete_at));
       receipt += recruitmentPaidText(data.paid_costs);
       rememberRecruitmentReceipt(world, provinceID, receipt);
       status(receipt);

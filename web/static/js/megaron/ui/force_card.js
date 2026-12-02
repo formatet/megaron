@@ -101,7 +101,7 @@ export function renderUnitCard(u, options = {}) {
   const dim = (txt) => '<span style="font-size:.65rem;color:var(--text-dim)">' + txt + '</span>';
   let progress = '';
   if (u.shipyard_waiting) {
-    progress = dim('waiting for shipyard workers');
+    progress = dim('waiting for shipyard workers — staff the Shipyard in City');
   } else if (u.status === 'repairing') {
     progress = dim('being repaired — ' + readyWord(u.build_complete_at) + shareSuffix(u));
   } else if (isNaval && isForming) {
