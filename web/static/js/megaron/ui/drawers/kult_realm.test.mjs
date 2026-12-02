@@ -64,3 +64,12 @@ test('L: an unbuilt temple row carries the god domain, cost and build time', asy
   const html = realmKultHTML({ unbuilt_temples: [{ god_id: 'potnia', name: 'Temple of Potnia', city_name: 'Pylos', province_id: 'p' }] }, 'temples', undefined, g => templeInfoLine(g, cat));
   assert.match(html, /build-row-sub">Mistress of animals/);
 });
+
+test('temple stock: one decimal, rounded down, only goods held (prov 6)', () => {
+ const t={id:'t',name:'Potnia',city_name:'C',province_id:'p',level:1,staffed:1,capacity:2,offer:{required_goods:{grain:1},stock:{bronze:0,cedar:0,timber:29.21,grain:4.99},parts:[]}};
+ const html=realmKultHTML({temples:[t],prayers:[],unbuilt_temples:[]},'temples');
+ assert.match(html,/Stock: 4\.9 grain, 29\.2 timber</);
+ assert.doesNotMatch(html,/bronze|cedar/);
+ const empty=realmKultHTML({temples:[{...t,offer:{...t.offer,stock:{timber:0}}}],prayers:[],unbuilt_temples:[]},'temples');
+ assert.match(empty,/Stock: nothing</);
+});
