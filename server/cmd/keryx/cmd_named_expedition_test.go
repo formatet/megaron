@@ -29,6 +29,16 @@ func TestResolveUnitExactDisplayName(t *testing.T) {
 	}
 }
 
+func TestResolveUnitByShipOwnName(t *testing.T) {
+	body := `{"units":[{"id":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","name":"Oreia","display_name":"Oreia, Galley of Palaikastro"}]}`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(body)) }))
+	defer srv.Close()
+	id, err := resolveUnitID(newClient(&Config{Server: srv.URL}), "world", "oreia")
+	if err != nil || id != "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" {
+		t.Fatalf("ship not resolved by its own name: %s %v", id, err)
+	}
+}
+
 func TestExploreRefusalBeforeRunnerDispatch(t *testing.T) {
 	posts, previews := 0, 0
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

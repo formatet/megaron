@@ -122,7 +122,9 @@ func resolveUnitID(c *Client, worldID, idOrPrefix string) (string, error) {
 	needle := strings.ToLower(strings.TrimSpace(idOrPrefix))
 	var matches []unitRow
 	for _, u := range resp.Units {
-		if strings.EqualFold(strings.TrimSpace(u.DisplayName), needle) || strings.HasPrefix(strings.ToLower(u.ID), needle) {
+		// A ship answers to its own name too ("Oreia", not only "Oreia, Galley of Palaikastro"; AI fleet 12-02).
+		ownName := u.Name != nil && strings.EqualFold(strings.TrimSpace(*u.Name), needle)
+		if strings.EqualFold(strings.TrimSpace(u.DisplayName), needle) || ownName || strings.HasPrefix(strings.ToLower(u.ID), needle) {
 			matches = append(matches, u)
 		}
 	}
