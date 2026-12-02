@@ -181,3 +181,21 @@ func TestCancelBuildNoId(t *testing.T) {
 		t.Fatalf("calls=%v out=%s", *calls, out)
 	}
 }
+
+// AI fleet 2026-12-02: a Wanax passed its own runner's short id to `reply`; keryx sent the bare
+// prefix on and the server answered only "invalid messenger ID". A prefix that matches nothing
+// is answered here, with the ids that would work.
+func TestPickIDPrefixMatchingNothingSaysWhatWould(t *testing.T) {
+	calls := fakeWorld(t, map[string]any{"/messengers/inbox": []any{offerMsg(idA, "Myrine", 20)}})
+	_, err := runCmd(t, tradeAcceptCmd(), "--id", "f7d1876b")
+	if err == nil || !strings.Contains(err.Error(), `no trade offer starts with "f7d1876b"`) || !strings.Contains(err.Error(), "keryx trade-accept --id 3f2a1b9c") {
+		t.Fatalf("err=%v", err)
+	}
+	if len(*calls) != 0 {
+		t.Fatalf("nothing may be sent: %v", *calls)
+	}
+	fakeWorld(t, map[string]any{"/messengers/inbox": []any{}})
+	if _, err := runCmd(t, tradeAcceptCmd(), "--id", "f7d1876b"); err == nil || !strings.Contains(err.Error(), `no trade offer starts with "f7d1876b", and there is none to trade-accept`) {
+		t.Fatalf("err=%v", err)
+	}
+}

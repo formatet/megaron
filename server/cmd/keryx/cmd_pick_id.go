@@ -49,7 +49,12 @@ func pickID(verb, what, given, suffix string, load func() ([]idCandidate, error)
 		}
 		switch len(hit) {
 		case 0:
-			return idCandidate{ID: given}, nil // let the server judge it
+			// A short prefix is never a valid id on the server, which would answer only
+			// "invalid ID"; say here what would work instead.
+			if len(cands) == 0 {
+				return idCandidate{}, fmt.Errorf("no %s starts with %q, and there is none to %s", what, given, verb)
+			}
+			return idCandidate{}, fmt.Errorf("no %s starts with %q — %v", what, given, ambiguousIDs(verb, what, "", suffix, cands))
 		case 1:
 			return hit[0], nil
 		}
