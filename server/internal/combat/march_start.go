@@ -592,11 +592,23 @@ func startMarch(ctx context.Context, pool *pgxpool.Pool, scheduler *events.Sched
 		if gErr != nil {
 			return nil, reject(http.StatusInternalServerError, "could not load the map")
 		}
-		if _, onMap := g[[2]int{targetQ, targetR}]; !onMap {
+		targetTerrain, onMap := g[[2]int{targetQ, targetR}]
+		if !onMap {
 			return nil, reject(http.StatusNotFound, "target hex not found")
 		}
 		if _, _, reachable := g.FindPath(province.MapPosition{Q: originQ, R: originR},
 			province.MapPosition{Q: targetQ, R: targetR}, unit.MoveCategory(u.Type), roads); !reachable {
+			// A hex the Wanax has seen may be named for what it is (prov 6: a galley sent to land got
+			// only "no route"); an unseen one keeps the general answer so nothing leaks through fog.
+			if !province.IsPassable(targetTerrain, unit.MoveCategory(u.Type)) && targetKnown != nil &&
+				targetKnown(ctx, province.MapPosition{Q: targetQ, R: targetR}, targetTerrain) {
+				if unit.CategoryOf(u.Type) == unit.CategoryNaval {
+					return nil, reject(http.StatusUnprocessableEntity,
+						"(%d,%d) is land — a ship cannot sail there; choose a sea hex", targetQ, targetR)
+				}
+				return nil, reject(http.StatusUnprocessableEntity,
+					"(%d,%d) is water or mountain — these men cannot walk there; choose land", targetQ, targetR)
+			}
 			return nil, reject(http.StatusUnprocessableEntity,
 				"no route from this unit's current position to the chosen hex (%d,%d) — an expedition goes there first, then explores around it; try another reachable hex or a unit departing from elsewhere",
 				targetQ, targetR)

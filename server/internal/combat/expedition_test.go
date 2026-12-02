@@ -445,3 +445,26 @@ func TestNoReachableUnseenRefusalSpeaksLikeAPlayer(t *testing.T) {
 		t.Fatalf("got %q", got)
 	}
 }
+
+// Prov 6: an expedition to a SEEN hex the unit cannot enter names the terrain;
+// the same hex unseen keeps the general no-route answer (nothing leaks through fog).
+func TestExpedition_SeenImpassableTargetIsNamed(t *testing.T) {
+	f := newExpeditionFixture(t, 0, 5, nil)
+	ctx := context.Background()
+	pool := testPool(t)
+	if _, err := pool.Exec(ctx, `UPDATE map_tiles SET terrain='deep_sea' WHERE world_id=$1 AND q=3 AND r=0`, f.worldID); err != nil {
+		t.Fatal(err)
+	}
+	order := MarchOrder{WorldID: f.worldID, PlayerID: f.ownerID, UnitID: f.unitID,
+		TargetQ: 3, TargetR: 0, Intent: "explore", ExpeditionTicks: 12}
+	seen := func(context.Context, province.MapPosition, string) bool { return true }
+	_, err := StartMarch(ctx, pool, f.scheduler, f.eventStore, f.clk, order, seen)
+	if err == nil || !strings.Contains(err.Error(), "(3,0) is water or mountain") {
+		t.Fatalf("seen sea: refusal = %v, want the terrain named", err)
+	}
+	unseen := func(context.Context, province.MapPosition, string) bool { return false }
+	_, err = StartMarch(ctx, pool, f.scheduler, f.eventStore, f.clk, order, unseen)
+	if err == nil || strings.Contains(err.Error(), "water or mountain") || !strings.Contains(err.Error(), "no route from this unit") {
+		t.Fatalf("unseen sea: refusal = %v, want the general no-route answer", err)
+	}
+}
