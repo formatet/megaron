@@ -184,13 +184,13 @@ export function checkedStep(steps, keepN) {
   return steps.find(s => s.n === keepN && s.payable) || steps.find(s => s.payable) || null;
 }
 
-// The "How much do you give?" block, or one "Gift:" line for an instant prayer and for "For ever".
+// The "How much do you give?" block, or one "Offering:" line (prov 5: "Gift" on a prayer confused a newcomer; the card says Offering) for an instant prayer and for "For ever".
 export function giftStepsHTML(prayer, scope, stock, keepN) {
   const steps = giftSteps(prayer, scope, stock);
   if (!steps.length) {
     if (prayer.can_prepare_offering && !prayer.affordable) return '<p class="offer-note">The city does not hold the traditional gift.</p>';
     const factor = prayer.targets ? scopeFactor(prayer, scope) : 1;
-    return '<p class="offer-note">Gift: ' + esc(goodsText(scaledRecipe(prayer.offering, factor))) + '</p>';
+    return '<p class="offer-note">Offering: ' + esc(goodsText(scaledRecipe(prayer.offering, factor))) + '</p>';
   }
   const on = checkedStep(steps, keepN);
   const id = esc(prayer.id);

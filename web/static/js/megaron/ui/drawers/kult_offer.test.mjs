@@ -380,11 +380,11 @@ test('gift steps: the first affordable step is checked, and a kept choice surviv
 test('gift steps: an instant prayer and the permanent step have no steps, only one line with the price', () => {
   const instant = { ...lasting, base_duration_game_days: 0 };
   assert.deepEqual(giftSteps(instant, 'unit', rich), []);
-  assert.match(giftStepsHTML(instant, 'unit', rich), /Gift: 8 fish \+ 4 oil/);
+  assert.match(giftStepsHTML(instant, 'unit', rich), /Offering: 8 fish \+ 4 oil/);
   assert.doesNotMatch(giftStepsHTML(instant, 'unit', rich), /type="radio"/);
   assert.deepEqual(giftSteps(lasting, 'permanent', rich), []);
   const html = giftStepsHTML(lasting, 'permanent', rich);
-  assert.match(html, /Gift: 160 fish \+ 80 oil/);
+  assert.match(html, /Offering: 160 fish \+ 80 oil/);
   assert.doesNotMatch(html, /type="radio"/);
 });
 
